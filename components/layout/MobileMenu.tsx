@@ -62,6 +62,7 @@ export default function MobileMenu({ open, onClose, active }: Props) {
           aria-modal="true"
           aria-label="Site menu"
           id="mobile-menu"
+          data-lenis-prevent
           style={{ opacity: style.opacity }}
         >
           <div className="overlay__top container">

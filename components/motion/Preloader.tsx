@@ -58,19 +58,19 @@ export default function Preloader() {
       startIntro();
     };
     if (!el || prefersReducedMotion()) {
-      gsap.to(el, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut", onComplete: finish });
+      gsap.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.inOut", onComplete: finish });
       return;
     }
     const ui = el.querySelector(".preloader__ui");
     const screen = el.querySelector(".preloader__screen");
 
-    // A slow dissolve into the home screen. The hero intro only starts once
-    // the veil is gone, so nothing animates behind a half-transparent overlay
-    // and the opening sequence is always seen in full.
+    // A short, soft dissolve into the home screen. The hero intro starts
+    // almost immediately so the logo lands as the veil clears.
     const tl = gsap.timeline({ onComplete: finish });
-    tl.to(ui, { autoAlpha: 0, y: -10, duration: 1.2, ease: "power1.inOut" }, 0)
-      .to(screen, { scale: 1.035, duration: 2.2, ease: "power2.inOut" }, 0)
-      .to(el, { autoAlpha: 0, duration: 1.9, ease: "power1.inOut" }, 0.55);
+    tl.add(() => startIntro(), 0.05)
+      .to(ui, { autoAlpha: 0, y: -4, duration: 0.22, ease: "power2.inOut" }, 0)
+      .to(screen, { scale: 1.015, duration: 0.4, ease: "power2.inOut" }, 0)
+      .to(el, { autoAlpha: 0, duration: 0.4, ease: "power1.inOut" }, 0);
   }, [loaderTape]);
 
   // When loading is done: exit if sound already runs, otherwise open the gate.

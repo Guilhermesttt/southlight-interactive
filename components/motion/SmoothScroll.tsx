@@ -20,7 +20,7 @@ export function scrollToSection(id: string) {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
     focus();
   }
-  history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
+  // The site is a single page: never write section hashes into the URL.
 }
 
 export function lockScroll(locked: boolean) {
@@ -39,6 +39,16 @@ export function lockScroll(locked: boolean) {
 export default function SmoothScroll() {
   const reduced = useReducedMotion();
   const fine = useFinePointer();
+
+  // Old bookmarks may still carry #section; normalise back to the clean URL.
+  useEffect(() => {
+    const strip = () => {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    };
+    strip();
+    window.addEventListener("hashchange", strip);
+    return () => window.removeEventListener("hashchange", strip);
+  }, []);
 
   useEffect(() => {
     if (reduced || !fine) return;

@@ -56,6 +56,7 @@ export default function ProjectOverlay({ open, onClose }: Props) {
           <animated.div
             ref={panelRef}
             className="dialog__panel"
+            data-lenis-prevent
             style={{
               opacity: style.opacity,
               transform: to([style.y, style.scale], (y, s) => `translateY(${y}px) scale(${s})`),

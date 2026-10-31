@@ -64,6 +64,7 @@ export default function DevlogPlayer({ entry, onClose }: Props) {
           <animated.div
             ref={panelRef}
             className="dialog__panel devlog-player"
+            data-lenis-prevent
             style={{
               opacity: style.opacity,
               transform: to([style.y], (y) => `translateY(${y}px)`),

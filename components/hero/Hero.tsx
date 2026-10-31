@@ -30,36 +30,36 @@ export default function Hero() {
         // one element at a time: chrome mark → chrome/nav → headline →
         // eyebrow → support → meta. Everything is hidden until its turn.
         const tl = gsap.timeline({ paused: true, defaults: { ease: ease.soft } });
-        const titleStart = 2.15;
+        const titleStart = 1;
 
-        tl.fromTo(".hero__bg", { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: "power2.inOut" }, 0)
+        tl.fromTo(".hero__bg", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.inOut" }, 0)
           // 01 — the chrome mark lands first.
           .fromTo(
             ".hero__mark-reveal",
             { autoAlpha: 0, scale: 0.9 },
-            { autoAlpha: 1, scale: 1, duration: 1, ease: "power2.out", onStart: () => play("logo") },
-            0.35,
+            { autoAlpha: 1, scale: 1, duration: 0.5, ease: "power2.out", onStart: () => play("logo") },
+            0.05,
           )
           // 02 — chrome/navigation follows once the mark has settled.
-          .fromTo(header, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.65 }, 1.35)
+          .fromTo(header, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.35 }, 0.6)
           // 03 — the headline rises line by line, only after the mark.
           .set(".hero__title", { autoAlpha: 1 }, titleStart)
           .fromTo(
             ".hero .line-inner",
             // y: 0 clears the pre-hydration CSS offset GSAP would otherwise keep.
             { y: 0, yPercent: 112 },
-            { y: 0, yPercent: 0, duration: 0.9, ease: ease.reveal, stagger: 0.1 },
+            { y: 0, yPercent: 0, duration: 0.55, ease: ease.reveal, stagger: 0.06 },
             titleStart,
           )
           // 04 — supporting copy, one block at a time.
-          .fromTo(".hero__eyebrow", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.45 }, 3.3)
+          .fromTo(".hero__eyebrow", { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35 }, 1.7)
           .fromTo(
             "[data-intro='support']",
-            { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.12 },
-            3.75,
+            { autoAlpha: 0, y: 16 },
+            { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.08 },
+            2,
           )
-          .fromTo("[data-intro='meta']", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 4.35);
+          .fromTo("[data-intro='meta']", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 2.45);
 
         // ── Scroll-out: the environment recedes as the next section emerges.
         const out = gsap.timeline({
