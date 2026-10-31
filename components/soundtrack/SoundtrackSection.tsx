@@ -40,6 +40,7 @@ export default function SoundtrackSection() {
   const { duck } = useAudio();
   const { t } = useLanguage();
 
+  const [primed, setPrimed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -125,6 +126,39 @@ export default function SoundtrackSection() {
   useEffect(() => {
     const a = audioRef.current;
     if (a && a.readyState >= 1 && Number.isFinite(a.duration)) setDuration(a.duration);
+  }, []);
+
+  // Warm the track as the section approaches the viewport so the first press
+  // starts instantly instead of waiting on the network. Only once, and never
+  // after playback has begun (reloading would reset the element).
+  useEffect(() => {
+    const el = root.current;
+    const audio = audioRef.current;
+    if (!el || !audio) return;
+
+    const prime = () => {
+      setPrimed(true);
+      if (!opened.current) {
+        audio.preload = "auto";
+        audio.load();
+      }
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      prime();
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        prime();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   // ── Audio graph (created on the first press: a user gesture) ──
@@ -352,7 +386,7 @@ export default function SoundtrackSection() {
       <audio
         ref={audioRef}
         src={soundtrack.src}
-        preload="metadata"
+        preload={primed ? "auto" : "metadata"}
         loop
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onDurationChange={(e) => setDuration(e.currentTarget.duration)}

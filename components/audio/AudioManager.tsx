@@ -82,6 +82,21 @@ export default function AudioManager({ children }: { children: React.ReactNode }
   const duck = useCallback((on: boolean, source?: string) => engine.current?.duck(on, source), []);
   const loaderTape = useCallback((on: boolean) => engine.current?.loaderTape(on), []);
 
+  useEffect(() => {
+    // Warm the cue cache once the page is idle: decoding works while the
+    // context is still suspended, so the first interaction is instant and
+    // this never competes with the preloader's critical assets.
+    const start = () => {
+      void getEngine().then((e) => e.preload());
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(start, 2500);
+    return () => window.clearTimeout(id);
+  }, [getEngine]);
+
   useEffect(() => () => engine.current?.destroy(), []);
 
   const value = useMemo(

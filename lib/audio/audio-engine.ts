@@ -241,6 +241,15 @@ export class AudioEngine {
     this.play("enable", true);
   }
 
+  /**
+   * Warms the sample cache before the first gesture. Decoding works while the
+   * context is still suspended, so the first cue plays instantly instead of
+   * waiting on a network round-trip and decode.
+   */
+  preload() {
+    void this.loadSamples();
+  }
+
   disable() {
     this.enabled = false;
     this.timers.forEach((t) => window.clearTimeout(t));
@@ -340,50 +349,51 @@ export class AudioEngine {
 
   private loadSamples() {
     this.samplesLoading ??= (async () => {
-      // Load standard samples
-      await Promise.all(
-        (Object.keys(SAMPLES) as SampleName[]).map(async (name) => {
-          try {
-            const res = await fetch(SAMPLES[name]);
-            const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-            this.samples.set(name, buf);
-          } catch {
-            // A missing sample only silences that cue.
-          }
-        }),
-      );
-
-      // Load tactile camera shutters
-      const shutters = await Promise.all(
-        SHUTTER_PATHS.map(async (path) => {
-          try {
-            const res = await fetch(path);
-            return await this.ctx.decodeAudioData(await res.arrayBuffer());
-          } catch {
-            return null;
-          }
-        }),
-      );
-      this.shutterBuffers = shutters.filter((b): b is AudioBuffer => b !== null);
-
-      // Load psychological horror scare cues
-      const scares = await Promise.all(
-        SCARE_PATHS.map(async (path) => {
-          try {
-            const res = await fetch(path);
-            return await this.ctx.decodeAudioData(await res.arrayBuffer());
-          } catch {
-            return null;
-          }
-        }),
-      );
-      this.scareBuffers = scares.filter((b): b is AudioBuffer => b !== null);
+      // Essential cues first (interactions, devlog camera, start/home).
+      const names = Object.keys(SAMPLES) as SampleName[];
+      const buffers = await this.fetchBuffers(names.map((name) => SAMPLES[name]));
+      names.forEach((name, i) => {
+        const buf = buffers[i];
+        if (buf) this.samples.set(name, buf);
+      });
 
       this.startScore();
       this.samplesReady = true;
       if (this.wantLoaderTape) this.startLoaderTape();
+
+      // Camera variants and scare cues are optional. Loading them after the
+      // essentials keeps the first interaction immediate.
+      window.setTimeout(() => void this.loadExtras(), 1200);
     })();
     return this.samplesLoading;
+  }
+
+  private async loadExtras() {
+    const [shutters, scares] = await Promise.all([
+      this.fetchBuffers(SHUTTER_PATHS, 4),
+      this.fetchBuffers(SCARE_PATHS, 4),
+    ]);
+    this.shutterBuffers = shutters.filter((b): b is AudioBuffer => b !== null);
+    this.scareBuffers = scares.filter((b): b is AudioBuffer => b !== null);
+  }
+
+  /** Fetch + decode in small batches so the main thread never stalls. */
+  private async fetchBuffers(paths: string[], concurrency = 4) {
+    const out: (AudioBuffer | null)[] = new Array(paths.length).fill(null);
+    let next = 0;
+    const worker = async () => {
+      while (next < paths.length) {
+        const i = next++;
+        try {
+          const res = await fetch(paths[i]);
+          out[i] = await this.ctx.decodeAudioData(await res.arrayBuffer());
+        } catch {
+          // A missing sample only silences that cue.
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(concurrency, paths.length) }, () => worker()));
+    return out;
   }
 
   private playShutter() {
