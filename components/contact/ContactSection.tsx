@@ -9,9 +9,11 @@ import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import AnimatedText from "@/components/ui/AnimatedText";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactSection() {
   const root = useRef<HTMLElement>(null);
+  const { t, language } = useLanguage();
   const email = siteConfig.contactEmail;
 
   useGSAP(
@@ -51,36 +53,38 @@ export default function ContactSection() {
       </div>
 
       <div className="container contact__inner">
-        <SectionLabel index="05" label="Contact" meta="The signal" />
+        <SectionLabel index="05" label={t.contact.label} meta={t.contact.meta} />
         <div className="rule" data-reveal="rule" />
 
         <AnimatedText
           id="contact-title"
           className="hero-title"
           lines={[
-            "Let's create",
-            "Something",
+            t.contact.title1,
+            t.contact.title2,
             <span key="u" className="serif">
-              unforgettable.
+              {t.contact.title3}
             </span>,
           ]}
         />
 
         <div className="contact__row">
           <p className="body" data-reveal="fade">
-            Have a project, opportunity or idea? We&apos;d love to hear from you.
+            {t.contact.body}
           </p>
           <div data-reveal="fade">
             {email ? (
               <Button href={`mailto:${email}`} arrow="right" cursor="WRITE">
-                Get in touch
+                {t.contact.sendSignal}
               </Button>
             ) : (
               <>
                 <Button arrow="right" disabled magnetic={false}>
-                  Get in touch
+                  {t.contact.sendSignal}
                 </Button>
-                <p className="technical-label contact__note">Contact channel opening soon</p>
+                <p className="technical-label contact__note">
+                  {language === "pt" ? "Canal de comunicação em breve" : "Contact channel opening soon"}
+                </p>
               </>
             )}
           </div>

@@ -8,6 +8,7 @@ import { useAudio } from "@/components/audio/AudioManager";
 import { useDialog } from "@/hooks/useDialog";
 import { useModalCues } from "@/hooks/useModalCues";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLanguage } from "@/context/LanguageContext";
 
 type Props = {
   entry: DevlogEntry | null;
@@ -21,12 +22,19 @@ type Props = {
 export default function DevlogPlayer({ entry, onClose }: Props) {
   const reduced = useReducedMotion();
   const { duck } = useAudio();
+  const { t, language } = useLanguage();
   const panelRef = useDialog(!!entry, onClose);
-  useModalCues(!!entry);
+  // Devlog clips get the camera-winding cues; stills keep the generic modal pair.
+  const isVideo = entry?.kind === "video";
+  useModalCues(
+    !!entry,
+    isVideo ? "devlogOpen" : "modalOpen",
+    isVideo ? "devlogClose" : "modalClose",
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (!entry) duck(false);
+    if (!entry) duck(false, "devlog");
   }, [entry, duck]);
 
   const transitions = useTransition(entry, {
@@ -65,9 +73,9 @@ export default function DevlogPlayer({ entry, onClose }: Props) {
             <div className="dialog__head">
               <p className="technical-label technical-label--bright" id="devlog-title">
                 <span className="dot dot--pulse" aria-hidden="true" />
-                Guilty / Devlog / {item.title}
+                Guilty / Devlog / {t.devlogEntries[item.id]?.title || item.title}
               </p>
-              <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              <button type="button" className="icon-btn" onClick={onClose} aria-label={t.project.closeModal}>
                 ✕
               </button>
             </div>
@@ -82,19 +90,23 @@ export default function DevlogPlayer({ entry, onClose }: Props) {
                   autoPlay
                   playsInline
                   preload="metadata"
-                  onPlay={() => duck(true)}
-                  onPause={() => duck(false)}
-                  onEnded={() => duck(false)}
+                  onPlay={() => duck(true, "devlog")}
+                  onPause={() => duck(false, "devlog")}
+                  onEnded={() => duck(false, "devlog")}
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.src} alt={`${item.title} — character work in progress for Guilty`} />
+                <img src={item.src} alt={`${t.devlogEntries[item.id]?.title || item.title} — character work in progress for Guilty`} />
               )}
             </div>
 
             <div className="devlog-player__foot">
-              <p className="technical-label">{item.tag}</p>
-              <p className="technical-label">In development — does not represent the final game</p>
+              <p className="technical-label">{t.devlogEntries[item.id]?.tag || item.tag}</p>
+              <p className="technical-label">
+                {language === "pt"
+                  ? "Em desenvolvimento — não representa o produto final"
+                  : "In development — does not represent the final game"}
+              </p>
             </div>
           </animated.div>
         </div>

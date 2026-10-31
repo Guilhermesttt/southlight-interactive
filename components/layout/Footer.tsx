@@ -5,11 +5,21 @@ import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import { useAudio } from "@/components/audio/AudioManager";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
-  const { contactEmail, socials, established, tagline } = siteConfig;
+  const { contactEmail, socials, established } = siteConfig;
   const { play } = useAudio();
-  const sting = () => play("sting");
+  const { t, language } = useLanguage();
+  const clickSound = () => play("gameStart");
+
+  const navLabels: Record<string, string> = {
+    studio: t.nav.studio,
+    project: t.nav.project,
+    philosophy: t.nav.philosophy,
+    soundtrack: t.nav.soundtrack,
+    contact: t.nav.contact,
+  };
 
   return (
     <footer className="footer">
@@ -34,52 +44,60 @@ export default function Footer() {
             <LogoMark size={40} />
             <Wordmark />
           </span>
-          <p className="footer__closing">The signal ends here.</p>
+          <p className="footer__closing">
+            {language === "pt" ? "O sinal termina aqui." : "The signal ends here."}
+          </p>
         </div>
 
         <nav className="footer__col" aria-label="Footer">
-          <p className="technical-label">Index</p>
+          <p className="technical-label">{language === "pt" ? "Índice" : "Index"}</p>
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => {
-                sting();
+                clickSound();
                 scrollToSection(item.id);
               }}
             >
-              {item.label}
+              {navLabels[item.id] || item.label}
             </button>
           ))}
         </nav>
 
         <div className="footer__col">
-          <p className="technical-label">Contact</p>
+          <p className="technical-label">{t.nav.contact}</p>
           {contactEmail ? (
-            <a href={`mailto:${contactEmail}`} onClick={sting}>{contactEmail}</a>
+            <a href={`mailto:${contactEmail}`} onClick={clickSound}>{contactEmail}</a>
           ) : (
-            <span className="technical-label">To be announced</span>
+            <span className="technical-label">
+              {language === "pt" ? "Em breve" : "To be announced"}
+            </span>
           )}
         </div>
 
         <div className="footer__col">
-          <p className="technical-label">Follow</p>
+          <p className="technical-label">{language === "pt" ? "Redes" : "Follow"}</p>
           {socials.length ? (
             socials.map((s) => (
-              <a key={s.href} href={s.href} target="_blank" rel="noreferrer" onClick={sting}>
+              <a key={s.href} href={s.href} target="_blank" rel="noreferrer" onClick={clickSound}>
                 {s.label}
               </a>
             ))
           ) : (
-            <span className="technical-label">Channels soon</span>
+            <span className="technical-label">
+              {language === "pt" ? "Canais em breve" : "Channels soon"}
+            </span>
           )}
         </div>
 
         <div className="footer__end">
           <p className="technical-label">
-            © {established} SouthLight Interactive · {tagline}
+            © {established} SouthLight Interactive · {t.footer.tagline}
           </p>
-          <p className="technical-label">Light is not your ally.</p>
+          <p className="technical-label">
+            {language === "pt" ? "A luz não é sua aliada." : "Light is not your ally."}
+          </p>
         </div>
       </div>
     </footer>

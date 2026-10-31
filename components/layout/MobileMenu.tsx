@@ -5,10 +5,12 @@ import { navItems, siteConfig, type SectionId } from "@/lib/site-config";
 import { useDialog } from "@/hooks/useDialog";
 import { useModalCues } from "@/hooks/useModalCues";
 import { useAudio } from "@/components/audio/AudioManager";
+import { useLanguage } from "@/context/LanguageContext";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import AudioToggle from "@/components/audio/AudioToggle";
+import LanguageToggle from "@/components/layout/LanguageToggle";
 
 type Props = {
   open: boolean;
@@ -24,7 +26,16 @@ export default function MobileMenu({ open, onClose, active }: Props) {
   const reduced = useReducedMotion();
   const panelRef = useDialog(open, onClose);
   const { play } = useAudio();
+  const { t } = useLanguage();
   useModalCues(open);
+
+  const labels: Record<string, string> = {
+    studio: t.nav.studio,
+    project: t.nav.project,
+    philosophy: t.nav.philosophy,
+    soundtrack: t.nav.soundtrack,
+    contact: t.nav.contact,
+  };
 
   const transitions = useTransition(open, {
     from: { opacity: 0, blur: 8, y: 24 },
@@ -35,7 +46,7 @@ export default function MobileMenu({ open, onClose, active }: Props) {
   });
 
   const go = (id: string) => {
-    play("sting");
+    play("camNoise");
     onClose();
     // Wait for the scroll lock to release before scrolling.
     requestAnimationFrame(() => scrollToSection(id));
@@ -59,7 +70,7 @@ export default function MobileMenu({ open, onClose, active }: Props) {
               <Wordmark />
             </span>
             <button type="button" className="menu-btn" onClick={onClose} style={{ display: "inline-flex" }}>
-              Close
+              {t.project.closeModal || "Close"}
               <span aria-hidden="true">✕</span>
             </button>
           </div>
@@ -82,13 +93,16 @@ export default function MobileMenu({ open, onClose, active }: Props) {
                 }}
               >
                 <span className="mobile-nav__num">0{i + 1}</span>
-                <span className="mobile-nav__label">{item.label}</span>
+                <span className="mobile-nav__label">{labels[item.id] || item.label}</span>
               </animated.a>
             ))}
           </nav>
 
           <div className="overlay__foot container">
-            <AudioToggle />
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <LanguageToggle />
+              <AudioToggle />
+            </div>
             <p className="technical-label">Est. {siteConfig.established}</p>
           </div>
         </animated.div>

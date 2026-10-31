@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { completeTask } from "@/lib/intro";
-import { siteConfig } from "@/lib/site-config";
+import { ambientVideos, siteConfig } from "@/lib/site-config";
 import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import LightRays from "@/components/reactbits/LightRays";
+import AmbientVideo from "@/components/motion/AmbientVideo";
 
 const markSceneLoaded = () => completeTask("scene");
 
@@ -22,6 +23,12 @@ export default function HeroBackground() {
   return (
     <>
       <div className="hero__fallback" aria-hidden="true" />
+      <AmbientVideo
+        src={ambientVideos.hero.src}
+        poster={ambientVideos.hero.poster}
+        className="hero__video-layer"
+        eager
+      />
       {siteConfig.unicornEnabled ? (
         <UnicornCanvas
           projectId={siteConfig.heroScene.projectId}

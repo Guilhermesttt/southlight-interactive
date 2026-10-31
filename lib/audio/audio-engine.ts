@@ -7,6 +7,8 @@
  * first enable. Cue map:
  *   appear  → a modal opens        denied → a modal closes
  *   sting   → a link is followed   tape   → loading screen only
+ *   devlogOpen/Close → devlog clips play and close
+ *   gameStart → enter/explore      homeEnter → enter-with-sound transition
  *
  * Graph:
  *   drone ─┐
@@ -30,17 +32,58 @@ export type UiSound =
   | "logo"
   | "appear"
   | "sting"
-  | "denied";
+  | "denied"
+  | "shutter"
+  | "camNoise"
+  | "modalOpen"
+  | "modalClose"
+  | "devlogOpen"
+  | "devlogClose"
+  | "gameStart"
+  | "homeEnter";
 
 const SAMPLES = {
   appear: "/assets/audio/interactions/appearance.mp3",
   sting: "/assets/audio/interactions/horror-sting.mp3",
   denied: "/assets/audio/interactions/denied.mp3",
-  tape: "/assets/audio/interactions/ambient-8bit-horror.mp3",
+  tape: "/assets/audio/menu/sfx_menu_10_795b9ca1.wav",
   /** "Dark Horror Ambience" — the site's music bed. */
   score: "/assets/audio/music/dark-horror-ambience.mp3",
+  modalOpen: "/assets/audio/menu/sfx_granu_1.wav",
+  modalClose: "/assets/audio/menu/sfx_granu_2.wav",
+  /** Devlog clip opens: the camera winding forward. */
+  devlogOpen: "/assets/audio/camera/camera-selfwinding-rvrs_01-04.wav",
+  /** Devlog clip closes: the camera winding back. */
+  devlogClose: "/assets/audio/camera/camera-selfwinding-03.wav",
+  gameStart: "/assets/audio/menu/start-game.wav",
+  /** Entering the site with sound, layered over the start cue. */
+  homeEnter: "/assets/audio/camera/sfx_cam_noise_high_1.wav",
 } as const;
 type SampleName = keyof typeof SAMPLES;
+
+const SHUTTER_PATHS = Array.from({ length: 12 }, (_, i) => `/assets/audio/camera/cam_noise_${i + 1}.wav`);
+
+const SCARE_PATHS = [
+  "/assets/audio/camera/sfx_cam_noise_high_1.wav",
+  "/assets/audio/camera/sfx_cam_noise_high_2.wav",
+  "/assets/audio/camera/sfx_cam_noise_high_3.wav",
+  "/assets/audio/camera/sfx_cam_noise_high_4.wav",
+  "/assets/audio/camera/sfx_cam_noise_high_5.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_1.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_2.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_3.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_4.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_5.wav",
+  "/assets/audio/camera/sfx_cam_noise_low_6.wav",
+  "/assets/audio/menu/sfx_granu_1.wav",
+  "/assets/audio/menu/sfx_granu_3.wav",
+  "/assets/audio/menu/sfx_granu_5.wav",
+  "/assets/audio/menu/sfx_granu_7.wav",
+  "/assets/audio/menu/sfx_granu_9.wav",
+  "/assets/audio/menu/sfx_granu_11.wav",
+  "/assets/audio/menu/sfx_granu_13.wav",
+  "/assets/audio/menu/sfx_granu_15.wav",
+];
 
 type SectionMix = {
   drone: number;
@@ -67,6 +110,11 @@ const MAX_VOICES = 6;
 const SCORE_GAIN = 1.6;
 /** Level of the synthesised texture layers (drone, wind, metal, static, bells). */
 const TEXTURE_GAIN = 0.35;
+/** Level of the one-shot UI/SFX bus (clicks, camera, modal cues, stingers). */
+const UI_GAIN = 0.5;
+/** How far the bed and SFX fall while another source (video, OST) owns the mix. */
+const BED_DUCK = 0.12;
+const SFX_DUCK = 0.3;
 
 const UI_MIN_INTERVAL: Partial<Record<UiSound, number>> = { hover: 90, nav: 70 };
 
@@ -87,6 +135,11 @@ export class AudioEngine {
   private wantLoaderTape = false;
   private samples = new Map<SampleName, AudioBuffer>();
   private samplesLoading: Promise<void> | null = null;
+  private samplesReady = false;
+  private shutterBuffers: AudioBuffer[] = [];
+  private scareBuffers: AudioBuffer[] = [];
+  private scareTimer: number | null = null;
+  private duckSources = new Set<string>();
   private ducked = false;
   private noise: AudioBuffer;
   private volume = 0.6;
@@ -147,7 +200,7 @@ export class AudioEngine {
     this.scoreBus.connect(this.master);
 
     this.uiBus = c.createGain();
-    this.uiBus.gain.value = 0.5;
+    this.uiBus.gain.value = UI_GAIN;
     this.uiBus.connect(this.master);
 
     this.noise = this.makeNoise(4);
@@ -184,6 +237,7 @@ export class AudioEngine {
     this.applySection(this.section, 2.5);
     this.scheduleMetal();
     this.scheduleMusic();
+    this.scheduleRandomScare();
     this.play("enable", true);
   }
 
@@ -191,6 +245,10 @@ export class AudioEngine {
     this.enabled = false;
     this.timers.forEach((t) => window.clearTimeout(t));
     this.timers = [];
+    if (this.scareTimer) {
+      window.clearTimeout(this.scareTimer);
+      this.scareTimer = null;
+    }
     this.ramp(this.output.gain, 0, 0.9);
     const ctx = this.ctx;
     window.setTimeout(() => {
@@ -241,15 +299,36 @@ export class AudioEngine {
         return this.playSample("sting", 0.45);
       case "denied":
         return this.playSample("denied", 0.35);
+      case "shutter":
+      case "camNoise":
+        return this.playShutter();
+      case "modalOpen":
+        return this.playSample("modalOpen", 0.55);
+      case "modalClose":
+        return this.playSample("modalClose", 0.45);
+      case "devlogOpen":
+        return this.playSample("devlogOpen", 0.55);
+      case "devlogClose":
+        return this.playSample("devlogClose", 0.5);
+      case "gameStart":
+        return this.playSample("gameStart", 0.65);
+      case "homeEnter":
+        return this.playSample("homeEnter", 0.45);
     }
   }
 
-  /** Lowers the site ambience while a devlog video plays with its own sound. */
-  duck(on: boolean) {
-    if (on === this.ducked) return;
-    this.ducked = on;
-    this.ramp(this.ambientBus.gain, on ? TEXTURE_GAIN * 0.12 : TEXTURE_GAIN, on ? 0.4 : 1.2);
-    this.ramp(this.scoreBus.gain, on ? SCORE_GAIN * 0.12 : SCORE_GAIN, on ? 0.4 : 1.2);
+  /** Lowers the site ambience and SFX while another source owns the mix.
+   *  Callers pass a source id so overlapping audio (OST + devlog) releases
+   *  the duck only when the last one stops. */
+  duck(on: boolean, source = "default") {
+    if (on) this.duckSources.add(source);
+    else this.duckSources.delete(source);
+    const ducked = this.duckSources.size > 0;
+    if (ducked === this.ducked) return;
+    this.ducked = ducked;
+    this.ramp(this.ambientBus.gain, ducked ? TEXTURE_GAIN * BED_DUCK : TEXTURE_GAIN, ducked ? 0.4 : 1.2);
+    this.ramp(this.scoreBus.gain, ducked ? SCORE_GAIN * BED_DUCK : SCORE_GAIN, ducked ? 0.4 : 1.2);
+    this.ramp(this.uiBus.gain, ducked ? UI_GAIN * SFX_DUCK : UI_GAIN, ducked ? 0.4 : 1.1);
   }
 
   destroy() {
@@ -260,21 +339,96 @@ export class AudioEngine {
   // ───────────── samples ─────────────
 
   private loadSamples() {
-    this.samplesLoading ??= Promise.all(
-      (Object.keys(SAMPLES) as SampleName[]).map(async (name) => {
-        try {
-          const res = await fetch(SAMPLES[name]);
-          const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-          this.samples.set(name, buf);
-        } catch {
-          // A missing sample only silences that cue.
-        }
-      }),
-    ).then(() => {
+    this.samplesLoading ??= (async () => {
+      // Load standard samples
+      await Promise.all(
+        (Object.keys(SAMPLES) as SampleName[]).map(async (name) => {
+          try {
+            const res = await fetch(SAMPLES[name]);
+            const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+            this.samples.set(name, buf);
+          } catch {
+            // A missing sample only silences that cue.
+          }
+        }),
+      );
+
+      // Load tactile camera shutters
+      const shutters = await Promise.all(
+        SHUTTER_PATHS.map(async (path) => {
+          try {
+            const res = await fetch(path);
+            return await this.ctx.decodeAudioData(await res.arrayBuffer());
+          } catch {
+            return null;
+          }
+        }),
+      );
+      this.shutterBuffers = shutters.filter((b): b is AudioBuffer => b !== null);
+
+      // Load psychological horror scare cues
+      const scares = await Promise.all(
+        SCARE_PATHS.map(async (path) => {
+          try {
+            const res = await fetch(path);
+            return await this.ctx.decodeAudioData(await res.arrayBuffer());
+          } catch {
+            return null;
+          }
+        }),
+      );
+      this.scareBuffers = scares.filter((b): b is AudioBuffer => b !== null);
+
       this.startScore();
+      this.samplesReady = true;
       if (this.wantLoaderTape) this.startLoaderTape();
-    });
+    })();
     return this.samplesLoading;
+  }
+
+  private playShutter() {
+    if (this.shutterBuffers.length === 0) {
+      return this.click(4200, 0.02, 0.08);
+    }
+    const buf = this.shutterBuffers[Math.floor(Math.random() * this.shutterBuffers.length)];
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.5;
+    src.connect(g).connect(this.uiBus);
+    this.track(src);
+    src.start();
+  }
+
+  private scheduleRandomScare() {
+    if (!this.enabled) return;
+    if (this.scareTimer) window.clearTimeout(this.scareTimer);
+    // Interval between 22s and 50s
+    const delay = 22000 + Math.random() * 28000;
+    this.scareTimer = window.setTimeout(() => {
+      if (!this.enabled) return;
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        this.playRandomScare();
+      }
+      this.scheduleRandomScare();
+    }, delay);
+  }
+
+  private playRandomScare() {
+    if (this.scareBuffers.length === 0) return;
+    const buf = this.scareBuffers[Math.floor(Math.random() * this.scareBuffers.length)];
+    if (!buf) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.22 + Math.random() * 0.08;
+    src.connect(g).connect(this.ambientBus);
+    this.track(src);
+    src.start();
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("ambient-scare", { detail: { duration: buf.duration } }));
+    }
   }
 
   private loopSource(name: SampleName) {
@@ -327,7 +481,16 @@ export class AudioEngine {
 
   private playSample(name: SampleName, gain: number) {
     const buf = this.samples.get(name);
-    if (!buf) return;
+    if (!buf) {
+      // The first interaction can fire before the buffers finish decoding
+      // (enable() does not block on them), so hold the cue until they land.
+      if (!this.samplesReady && this.samplesLoading) {
+        void this.samplesLoading.then(() => {
+          if (this.enabled) this.playSample(name, gain);
+        });
+      }
+      return;
+    }
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const g = this.ctx.createGain();

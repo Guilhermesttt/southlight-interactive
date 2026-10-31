@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudio } from "@/components/audio/AudioManager";
 import AudioToggle from "@/components/audio/AudioToggle";
+import LanguageToggle from "@/components/layout/LanguageToggle";
+import { useLanguage } from "@/context/LanguageContext";
 import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -12,7 +14,8 @@ import Navigation from "./Navigation";
 export default function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const active = useActiveSection();
-  const { setSection } = useAudio();
+  const { setSection, play } = useAudio();
+  const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => setSection(active), [active, setSection]);
@@ -58,10 +61,11 @@ export default function Header() {
           <a
             href="#top"
             className="brand-link"
-            aria-label="SouthLight Interactive — back to top"
+            aria-label={t.nav.ariaBackToTop}
             data-cursor="TOP"
             onClick={(e) => {
               e.preventDefault();
+              play("camNoise");
               scrollToSection("top");
             }}
           >
@@ -72,6 +76,7 @@ export default function Header() {
           <Navigation active={active} />
 
           <div className="header-tools">
+            <LanguageToggle />
             <AudioToggle />
             <button
               type="button"
@@ -80,7 +85,7 @@ export default function Header() {
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen(true)}
             >
-              Menu
+              {t.nav.menuBtn}
               <span className="menu-btn__bars" aria-hidden="true">
                 <span />
                 <span />

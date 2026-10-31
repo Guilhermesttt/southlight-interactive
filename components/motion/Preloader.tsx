@@ -6,6 +6,7 @@ import { completedCount, completeTask, isTaskDone, LOAD_TASKS, startIntro, subsc
 import { ambientVideos, siteConfig } from "@/lib/site-config";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { useAudio } from "@/components/audio/AudioManager";
+import { useLanguage } from "@/context/LanguageContext";
 import LogoMark from "@/components/brand/LogoMark";
 import { lockScroll } from "./SmoothScroll";
 import AmbientVideo from "./AmbientVideo";
@@ -16,23 +17,21 @@ const TASK_LABELS = ["Typography", "Assets", "Environment"];
 const MIN_VISIBLE_MS = 1800;
 /** Never hold visitors hostage to a slow network. */
 const MAX_WAIT_MS = 9000;
-/** How long the 8-bit signal plays over the code before the screen collapses. */
-const TAPE_HOLD_MS = 1600;
+/** How long the signal plays over the code before the screen collapses when autoplayed. */
+const TAPE_HOLD_MS = 1400;
 
 type Phase = "loading" | "gate" | "exiting" | "gone";
 
 /**
- * Full-screen loading screen. Progress reflects real work only (fonts,
- * window load, hero scene). Sound starts here: if the browser allows
- * autoplay it begins at once; otherwise the "Enter" gate provides the
- * interaction browsers require, with an option to enter in silence.
+ * Full-screen loading screen with cinematic CRT analog collapse transition.
  */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const autoplayed = useRef(false);
-  const { tryAutoplay, enable, loaderTape } = useAudio();
+  const { tryAutoplay, enable, loaderTape, play } = useAudio();
+  const { t } = useLanguage();
   const count = useSyncExternalStore(subscribeTasks, completedCount, () => 0);
   const total = LOAD_TASKS.length;
 
@@ -59,15 +58,19 @@ export default function Preloader() {
       startIntro();
     };
     if (!el || prefersReducedMotion()) {
-      gsap.to(el, { autoAlpha: 0, duration: 0.3, onComplete: finish });
+      gsap.to(el, { autoAlpha: 0, duration: 0.6, ease: "power1.inOut", onComplete: finish });
       return;
     }
+    const ui = el.querySelector(".preloader__ui");
+    const screen = el.querySelector(".preloader__screen");
+
+    // A slow dissolve into the home screen. The hero intro only starts once
+    // the veil is gone, so nothing animates behind a half-transparent overlay
+    // and the opening sequence is always seen in full.
     const tl = gsap.timeline({ onComplete: finish });
-    tl.to(el.querySelector(".preloader__ui"), { autoAlpha: 0, y: -12, duration: 0.5, ease: "power2.in" })
-      // Brief analog collapse, like a CRT losing the signal.
-      .to(el.querySelector(".preloader__screen"), { scaleY: 0.004, duration: 0.45, ease: "power4.in" }, "-=0.1")
-      .to(el.querySelector(".preloader__screen"), { scaleX: 0, duration: 0.25, ease: "power3.in" })
-      .to(el, { autoAlpha: 0, duration: 0.6, ease: "power2.out" }, "-=0.05");
+    tl.to(ui, { autoAlpha: 0, y: -10, duration: 1.2, ease: "power1.inOut" }, 0)
+      .to(screen, { scale: 1.035, duration: 2.2, ease: "power2.inOut" }, 0)
+      .to(el, { autoAlpha: 0, duration: 1.9, ease: "power1.inOut" }, 0.55);
   }, [loaderTape]);
 
   // When loading is done: exit if sound already runs, otherwise open the gate.
@@ -101,8 +104,16 @@ export default function Preloader() {
   const enterWithSound = async () => {
     setPhase("exiting");
     await enable();
-    loaderTape(true);
-    window.setTimeout(exit, TAPE_HOLD_MS);
+    // The engine only exists after enable(), so the cues must follow it.
+    // The camera noise lands with the start cue as the home screen opens.
+    play("gameStart");
+    play("homeEnter");
+    exit();
+  };
+
+  const enterSilent = () => {
+    setPhase("exiting");
+    exit();
   };
 
   if (phase === "gone") return null;
@@ -138,15 +149,19 @@ export default function Preloader() {
 
         {phase === "gate" && (
           <div className="preloader__gate">
-            <p className="technical-label">Signal established. Best experienced with sound.</p>
+            <p className="technical-label">{t.preloader.soundWarning}</p>
             <div className="preloader__gate-actions">
               <button ref={enterRef} type="button" className="btn btn--solid" onClick={enterWithSound}>
                 <span className="btn__indicator" aria-hidden="true" />
-                <span>Enter with sound</span>
+                <span>{t.preloader.enterWithSound}</span>
               </button>
-              <button type="button" className="btn" onClick={exit}>
+              <button
+                type="button"
+                className="btn"
+                onClick={enterSilent}
+              >
                 <span className="btn__indicator" aria-hidden="true" />
-                <span>Enter in silence</span>
+                <span>{t.preloader.enterSilent}</span>
               </button>
             </div>
           </div>
@@ -155,7 +170,7 @@ export default function Preloader() {
         <div className="preloader__status">
           <p className="technical-label technical-label--bright">
             <span className="dot dot--pulse" aria-hidden="true" />
-            {phase === "loading" ? "Establishing signal" : "Signal ready"}
+            {phase === "loading" ? t.preloader.initializing : t.preloader.ready}
           </p>
           <div className="preloader__bar" aria-hidden="true">
             <span style={{ transform: `scaleX(${count / total})` }} />

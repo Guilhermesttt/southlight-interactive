@@ -9,11 +9,11 @@ import AmbientVideo from "@/components/motion/AmbientVideo";
 import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import { ambientVideos, siteConfig } from "@/lib/site-config";
 import SectionLabel from "@/components/ui/SectionLabel";
-
-const PILLARS = ["Storytelling", "Atmosphere", "Sound"];
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function StudioSection() {
   const root = useRef<HTMLElement>(null);
+  const { t } = useLanguage();
 
   useGSAP(
     () => {
@@ -30,7 +30,7 @@ export default function StudioSection() {
   return (
     <section ref={root} id="studio" className="section" tabIndex={-1} aria-labelledby="studio-title">
       <div className="container">
-        <SectionLabel index="01" label="The Studio" meta="Behind the darkness" />
+        <SectionLabel index="01" label={t.studio.label} meta={t.studio.meta} />
         <div className="rule" data-reveal="rule" />
 
         <div className="grid-12 studio__grid">
@@ -38,21 +38,20 @@ export default function StudioSection() {
             id="studio-title"
             className="section-title studio__title"
             lines={[
-              "We believe",
-              "in the power",
+              t.studio.title1,
+              t.studio.title2,
               <>
-                of <span className="serif">immersion.</span>
+                <span className="serif">{t.studio.title3}</span>
               </>,
             ]}
           />
 
           <div className="studio__aside">
             <p className="body" data-reveal="fade" style={{ margin: 0 }}>
-              SouthLight Interactive is an independent game studio focused on creating memorable
-              interactive experiences through storytelling, atmosphere and sound.
+              {t.studio.body}
             </p>
             <ul className="pillars" data-reveal="fade" aria-label="Studio focus">
-              {PILLARS.map((p, i) => (
+              {t.studio.pillars.map((p, i) => (
                 <li key={p}>
                   <span>{p}</span>
                   <span className="technical-label">0{i + 1}</span>
@@ -62,15 +61,15 @@ export default function StudioSection() {
           </div>
 
           <p className="technical-label studio__caption" data-reveal="fade">
-            Light is not
+            {t.studio.caption1}
             <br />
-            your ally.
+            {t.studio.caption2}
           </p>
 
           <Media
             className="studio__figure"
             plate="corridor"
-            label="Environment study"
+            label={t.studio.figureLabel}
           >
             {siteConfig.unicornEnabled ? (
               <UnicornCanvas

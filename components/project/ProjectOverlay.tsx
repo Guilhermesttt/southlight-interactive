@@ -4,15 +4,9 @@ import { animated, to, useTransition } from "@react-spring/web";
 import { useDialog } from "@/hooks/useDialog";
 import { useModalCues } from "@/hooks/useModalCues";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLanguage } from "@/context/LanguageContext";
 
 type Props = { open: boolean; onClose: () => void };
-
-const SPEC = [
-  ["Genre", "Survival horror"],
-  ["Status", "In development"],
-  ["Title", "Guilty"],
-  ["Platforms", "To be announced"],
-];
 
 /**
  * Project information panel. The game has no dedicated page yet, so the CTA
@@ -22,7 +16,22 @@ const SPEC = [
 export default function ProjectOverlay({ open, onClose }: Props) {
   const reduced = useReducedMotion();
   const panelRef = useDialog(open, onClose);
+  const { t, language } = useLanguage();
   useModalCues(open);
+
+  const spec = language === "pt"
+    ? [
+        ["Gênero", "Survival Horror Psicológico"],
+        ["Status", "Em desenvolvimento ativo"],
+        ["Título", "Guilty"],
+        ["Plataformas", "A serem anunciadas"],
+      ]
+    : [
+        ["Genre", "Psychological Survival Horror"],
+        ["Status", "In active development"],
+        ["Title", "Guilty"],
+        ["Platforms", "To be announced"],
+      ];
 
   const transitions = useTransition(open, {
     from: { opacity: 0, y: 18, blur: 10, scale: 0.985 },
@@ -39,7 +48,7 @@ export default function ProjectOverlay({ open, onClose }: Props) {
           <animated.button
             type="button"
             className="dialog__backdrop"
-            aria-label="Close project details"
+            aria-label={t.project.closeModal}
             tabIndex={-1}
             onClick={onClose}
             style={{ opacity: style.opacity }}
@@ -56,9 +65,9 @@ export default function ProjectOverlay({ open, onClose }: Props) {
             <div className="dialog__head">
               <p className="technical-label technical-label--bright">
                 <span className="dot dot--pulse" aria-hidden="true" />
-                Transmission / Guilty
+                {t.project.status}
               </p>
-              <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              <button type="button" className="icon-btn" onClick={onClose} aria-label={t.project.closeModal}>
                 ✕
               </button>
             </div>
@@ -67,19 +76,30 @@ export default function ProjectOverlay({ open, onClose }: Props) {
                 <span className="serif">Guilty</span>
               </h3>
               <p className="body" style={{ margin: 0, maxWidth: "52ch" }}>
-                Guilty is SouthLight&apos;s first game: an original survival horror experience shaped
-                by atmosphere, emotion and the constant cost of moving forward. Platforms and first
-                images will be revealed when the time is right.
+                {t.project.desc}
               </p>
-              <dl className="spec">
-                {SPEC.map(([k, v]) => (
+
+              <div style={{ marginTop: "1.5rem" }}>
+                <p className="technical-label technical-label--bright">{t.project.keyMechanics}</p>
+                <div style={{ display: "grid", gap: "1rem", marginTop: "0.5rem" }}>
+                  {t.project.mechanics.map((m) => (
+                    <div key={m.title} style={{ borderLeft: "2px solid rgba(231,232,228,0.2)", paddingLeft: "1rem" }}>
+                      <p className="technical-label" style={{ color: "var(--chrome)", margin: 0 }}>{m.title}</p>
+                      <p className="body" style={{ fontSize: "0.9rem", margin: 0, opacity: 0.8 }}>{m.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <dl className="spec" style={{ marginTop: "1.5rem" }}>
+                {spec.map(([k, v]) => (
                   <div key={k}>
                     <dt className="technical-label">{k}</dt>
                     <dd>{v}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="technical-label">Signal will resume. Stay close to the light — or don&apos;t.</p>
+              <p className="technical-label">{language === "pt" ? "O sinal continuará. Fique perto da luz — ou não." : "Signal will resume. Stay close to the light — or don't."}</p>
             </div>
           </animated.div>
         </div>

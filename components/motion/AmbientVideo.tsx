@@ -11,6 +11,8 @@ type Props = {
   eager?: boolean;
   /** Seconds into the clip to begin from (skips a quiet intro). */
   startAt?: number;
+  /** Pause the footage (it stays mounted, e.g. hidden behind a player). */
+  paused?: boolean;
 };
 
 /**
@@ -18,13 +20,17 @@ type Props = {
  * paid shader scenes. It only plays while on screen, and shows its poster
  * frame to visitors who prefer reduced motion.
  */
-export default function AmbientVideo({ src, poster, className = "", eager = false, startAt = 0 }: Props) {
+export default function AmbientVideo({ src, poster, className = "", eager = false, startAt = 0, paused = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const v = ref.current;
     if (!v || reduced) return;
+    if (paused) {
+      v.pause();
+      return;
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) void v.play().catch(() => {});
@@ -34,7 +40,7 @@ export default function AmbientVideo({ src, poster, className = "", eager = fals
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [reduced]);
+  }, [reduced, paused]);
 
   return (
     <video

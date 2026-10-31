@@ -11,12 +11,14 @@ import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import Dither from "@/components/reactbits/Dither";
 import GlitchText from "@/components/reactbits/GlitchText";
 import { siteConfig } from "@/lib/site-config";
+import { useLanguage } from "@/context/LanguageContext";
 import DirectorVideo from "./DirectorVideo";
 import ProjectGallery from "./ProjectGallery";
 import ProjectOverlay from "./ProjectOverlay";
 
 export default function ProjectSection() {
   const root = useRef<HTMLElement>(null);
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
@@ -73,15 +75,15 @@ export default function ProjectSection() {
     <section ref={root} id="project" className="section project" tabIndex={-1} aria-labelledby="project-title">
       <div className="container">
         <div className="project__intro">
-          <SectionLabel index="02" label="Current Project" meta="Unknown transmission" />
+          <SectionLabel index="02" label={t.project.label} meta={t.project.meta} />
           <div className="rule" data-reveal="rule" />
           <AnimatedText
             id="project-title"
             className="section-title"
             lines={[
-              "Every story",
+              t.project.title,
               <>
-                has a <span className="serif">price.</span>
+                <span className="serif">{t.project.tagline}</span>
               </>,
             ]}
           />
@@ -132,7 +134,7 @@ export default function ProjectSection() {
             <div className="project__status">
               <p className="technical-label technical-label--bright">
                 <span className="dot dot--pulse" aria-hidden="true" />
-                Survival horror / In development
+                {t.project.status}
               </p>
               <p className="technical-label" aria-hidden="true">
                 REC ● 00:00:00
@@ -156,8 +158,7 @@ export default function ProjectSection() {
                 </span>
               </h3>
               <p className="body" style={{ margin: 0 }}>
-                Guilty is the first game from SouthLight Interactive — a survival horror experience
-                taking shape in the dark. More will be revealed when the time is right.
+                {t.project.desc}
               </p>
               <div className="project__actions">
                 <Button
@@ -168,7 +169,7 @@ export default function ProjectSection() {
                   aria-expanded={open}
                   onClick={() => setOpen(true)}
                 >
-                  Discover Guilty
+                  {t.project.openDevlog}
                 </Button>
               </div>
             </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { directorVideo } from "@/lib/devlog";
 import { useAudio } from "@/components/audio/AudioManager";
+import { useLanguage } from "@/context/LanguageContext";
 
 /**
  * Click-to-load YouTube embed. Nothing from YouTube loads (no iframe, no
@@ -12,6 +13,7 @@ import { useAudio } from "@/components/audio/AudioManager";
 export default function DirectorVideo() {
   const [playing, setPlaying] = useState(false);
   const { play, duck } = useAudio();
+  const { t, language } = useLanguage();
   const { youtubeId, title, director, channelUrl } = directorVideo;
 
   return (
@@ -19,17 +21,16 @@ export default function DirectorVideo() {
       <div className="director__copy">
         <p className="technical-label technical-label--bright" data-reveal="label">
           <span className="dot" aria-hidden="true" />
-          Transmission / From the director
+          {t.project.directorBadge}
         </p>
         <h3 className="director__name" data-reveal="fade">
           {director}
         </h3>
         <p className="technical-label" data-reveal="fade">
-          Lead director, Guilty
+          {language === "pt" ? "Diretor & Criador, Guilty" : "Lead Director, Guilty"}
         </p>
         <p className="body" data-reveal="fade" style={{ margin: 0 }}>
-          The director talks about Guilty, its PS2-era survival horror roots and building it as an
-          independent studio in Brazil. In Portuguese.
+          {t.project.directorDesc}
         </p>
         <a
           className="director__channel technical-label"
@@ -37,30 +38,43 @@ export default function DirectorVideo() {
           target="_blank"
           rel="noreferrer"
           data-reveal="fade"
-          onClick={() => play("sting")}
+          onClick={() => play("shutter")}
         >
-          Channel ↗
+          {language === "pt" ? "Canal no YouTube ↗" : "YouTube Channel ↗"}
         </a>
       </div>
 
       <div className="director__frame" data-reveal="image">
         {playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+          <>
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+              title={title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+            <button
+              type="button"
+              className="director__close icon-btn"
+              aria-label={t.project.closeModal}
+              onClick={() => {
+                setPlaying(false);
+                duck(false, "director");
+              }}
+            >
+              ✕
+            </button>
+          </>
         ) : (
           <button
             type="button"
             className="director__facade"
             data-cursor="PLAY"
-            aria-label={`Play video: ${title}`}
+            aria-label={`${t.project.watchDirector}: ${title}`}
             onClick={() => {
-              play("sting");
-              duck(true);
+              play("modalOpen");
+              duck(true, "director");
               setPlaying(true);
             }}
           >

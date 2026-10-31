@@ -15,7 +15,7 @@ type AudioContextValue = {
   setVolume: (v: number) => void;
   play: (sound: UiSound) => void;
   setSection: (id: SectionId) => void;
-  duck: (on: boolean) => void;
+  duck: (on: boolean, source?: string) => void;
   loaderTape: (on: boolean) => void;
 };
 
@@ -79,7 +79,7 @@ export default function AudioManager({ children }: { children: React.ReactNode }
     engine.current?.setSection(id);
   }, []);
 
-  const duck = useCallback((on: boolean) => engine.current?.duck(on), []);
+  const duck = useCallback((on: boolean, source?: string) => engine.current?.duck(on, source), []);
   const loaderTape = useCallback((on: boolean) => engine.current?.loaderTape(on), []);
 
   useEffect(() => () => engine.current?.destroy(), []);

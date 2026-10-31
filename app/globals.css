@@ -257,6 +257,22 @@ canvas {
 .motion .hero .line-inner {
   transform: translateY(112%);
 }
+/* The headline waits for its turn, like every other intro element. */
+.motion .hero__title {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No intro timeline runs in this mode, so never leave the lines clipped. */
+  .motion .hero .line-inner {
+    transform: none;
+  }
+  .motion .hero__title {
+    visibility: visible;
+    opacity: 1;
+  }
+}
 
 /* ───────────────────────── 04 · LAYOUT ───────────────────────── */
 
@@ -325,12 +341,30 @@ canvas {
   100% { transform: translate(0, 0); }
 }
 
+.grain.is-scared {
+  opacity: 0.25;
+  filter: contrast(180%) brightness(130%);
+  transition: opacity 0.08s ease, filter 0.08s ease;
+}
+
 /* Placeholder media: an honest frame where studio assets will go. */
 .media {
   position: relative;
   overflow: hidden;
   background: var(--abyss);
   isolation: isolate;
+}
+
+.ost__ambient-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .media__plate {
@@ -855,6 +889,47 @@ canvas {
   gap: 12px;
 }
 
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(231, 232, 228, 0.18);
+  background: transparent;
+  font-family: var(--font-plex-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  gap: 6px;
+  user-select: none;
+  transition: border-color var(--t-micro) var(--ease-out);
+}
+.lang-toggle:hover {
+  border-color: rgba(231, 232, 228, 0.35);
+}
+.lang-toggle__sep {
+  color: rgba(231, 232, 228, 0.25);
+  font-size: 0.6rem;
+}
+.lang-toggle__btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  color: var(--signal);
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color var(--t-micro) var(--ease-out);
+}
+.lang-toggle__btn:hover {
+  color: var(--chrome);
+}
+.lang-toggle__btn.is-active {
+  color: var(--chrome);
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
 .audio__toggle {
   display: inline-flex;
   align-items: center;
@@ -984,6 +1059,19 @@ canvas {
   will-change: transform;
 }
 
+.hero__video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  filter: contrast(120%) brightness(85%);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .hero__fallback {
   position: absolute;
   inset: 0;
@@ -1028,6 +1116,30 @@ canvas {
   position: absolute;
   inset: 0;
   transform-origin: center;
+}
+
+.preloader__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(223, 230, 232, 0.45), transparent 75%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 10;
+  mix-blend-mode: screen;
+}
+
+.preloader__crt-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 20px 4px rgba(223, 230, 232, 0.9), 0 0 60px 10px rgba(168, 185, 187, 0.5);
+  transform: translateY(-50%) scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
 }
 
 .preloader__fallback {
@@ -1141,9 +1253,9 @@ canvas {
 
 .hero__mark {
   position: absolute;
-  left: 66%;
-  top: 36%;
-  width: clamp(120px, 13vw, 210px);
+  left: 70%;
+  top: 54%;
+  width: clamp(260px, 24vw, 420px);
   translate: -50% -50%;
   pointer-events: none;
 }
@@ -1235,9 +1347,9 @@ canvas {
 
 @media (max-width: 900px) {
   .hero__mark {
-    left: 72%;
-    top: 26%;
-    width: 96px;
+    left: 74%;
+    top: 50%;
+    width: clamp(140px, 20vw, 220px);
   }
   .hero__vignette {
     background:
@@ -1883,6 +1995,15 @@ canvas {
   border: 0;
 }
 
+.director__close {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  z-index: 3;
+  background: rgba(5, 6, 7, 0.72);
+  backdrop-filter: blur(6px);
+}
+
 .director__facade {
   position: absolute;
   inset: 0;
@@ -1987,6 +2108,26 @@ canvas {
     radial-gradient(circle at 50% 50%, rgba(27, 30, 33, 0.9), var(--void) 70%);
   border: 1px solid var(--graphite);
   isolation: isolate;
+}
+
+.ost__ambient-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 1.2s var(--ease-out), filter 1.2s var(--ease-out);
+}
+
+/* The footage only belongs to the idle stage. Once the player takes over,
+   it steps aside so the interface is the only thing on screen. */
+.ost__stage[data-stage="opening"] .ost__ambient-bg,
+.ost__stage[data-stage="open"] .ost__ambient-bg {
+  opacity: 0;
 }
 
 .ost__press {

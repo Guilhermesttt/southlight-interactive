@@ -69,6 +69,9 @@ export const ambientVideos = {
   noise: { src: "/assets/video/ambient/noise.mp4", poster: "/assets/images/noise-poster.webp" },
   atmosphere: { src: "/assets/video/ambient/atmosphere.mp4", poster: "/assets/images/atmosphere-poster.webp" },
   environment: { src: "/assets/video/ambient/environment.mp4", poster: "/assets/images/environment-poster.webp" },
+  hero: { src: "/assets/video/ambient/hero-video.mp4", poster: "/assets/images/noise-poster.webp" },
+  abstractFog: { src: "/assets/video/ambient/abstract-fog.mp4", poster: "/assets/images/atmosphere-poster.webp" },
+  abstractBg: { src: "/assets/video/ambient/abstract-bg.mp4", poster: "/assets/images/environment-poster.webp" },
 };
 
 /** Guilty's main theme, presented in its own listening section. */

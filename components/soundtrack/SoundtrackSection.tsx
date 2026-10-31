@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ease, gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { revealSection } from "@/lib/animations/scroll-animations";
-import { soundtrack } from "@/lib/site-config";
+import { ambientVideos, soundtrack } from "@/lib/site-config";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { useAudio } from "@/components/audio/AudioManager";
+import { useLanguage } from "@/context/LanguageContext";
+import AmbientVideo from "@/components/motion/AmbientVideo";
 import LogoMark from "@/components/brand/LogoMark";
 import AnimatedText from "@/components/ui/AnimatedText";
 import SectionLabel from "@/components/ui/SectionLabel";
@@ -36,6 +38,7 @@ export default function SoundtrackSection() {
   const raf = useRef(0);
   const opened = useRef(false);
   const { duck } = useAudio();
+  const { t } = useLanguage();
 
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -207,7 +210,7 @@ export default function SoundtrackSection() {
     if (!audio) return;
     const g = ensureGraph();
     if (g?.ctx.state === "suspended") await g.ctx.resume();
-    duck(true);
+    duck(true, "ost");
     if (!opened.current) {
       opened.current = true;
       if (prefersReducedMotion()) setStage("open");
@@ -227,7 +230,7 @@ export default function SoundtrackSection() {
   return (
     <section ref={root} id="soundtrack" className="section ost" tabIndex={-1} aria-labelledby="ost-title">
       <div className="container">
-        <SectionLabel index="04" label="Soundtrack" meta="Original score" />
+        <SectionLabel index="04" label={t.soundtrack.label} meta={t.soundtrack.meta} />
         <div className="rule" data-reveal="rule" />
 
         <div className="ost__grid">
@@ -236,23 +239,22 @@ export default function SoundtrackSection() {
               id="ost-title"
               className="section-title"
               lines={[
-                "The sound",
+                t.soundtrack.label,
                 <>
-                  of <span className="serif">Guilty.</span>
+                  <span className="serif">Guilty.</span>
                 </>,
               ]}
             />
             <p className="body" data-reveal="fade">
-              The main menu theme from Guilty&apos;s original score. Put on headphones, turn the lights
-              down, and press play.
+              {t.soundtrack.desc}
             </p>
             <dl className="ost__meta" data-reveal="fade">
               <div>
-                <dt className="technical-label">Track</dt>
+                <dt className="technical-label">{t.soundtrack.trackTitle}</dt>
                 <dd>{soundtrack.title}</dd>
               </div>
               <div>
-                <dt className="technical-label">From</dt>
+                <dt className="technical-label">{t.soundtrack.album}</dt>
                 <dd>{soundtrack.from}</dd>
               </div>
               <div>
@@ -263,6 +265,12 @@ export default function SoundtrackSection() {
           </div>
 
           <div className="ost__stage" data-reveal="image" data-stage={stage} data-playing={playing}>
+            <AmbientVideo
+              src={ambientVideos.abstractBg.src}
+              poster={ambientVideos.abstractBg.poster}
+              className="ost__ambient-bg"
+              paused={stage !== "idle"}
+            />
             {/* Idle state: a single press point */}
             <button
               type="button"
@@ -276,7 +284,7 @@ export default function SoundtrackSection() {
               <span className="ost__press-icon" aria-hidden="true">
                 ▶
               </span>
-              <span className="technical-label technical-label--bright">Press to listen</span>
+              <span className="technical-label technical-label--bright">{t.soundtrack.play}</span>
             </button>
 
             <span className="ost__shutter ost__shutter--top" aria-hidden="true" />
@@ -356,7 +364,7 @@ export default function SoundtrackSection() {
         onPause={() => {
           setPlaying(false);
           stopDraw();
-          duck(false);
+          duck(false, "ost");
         }}
       />
     </section>

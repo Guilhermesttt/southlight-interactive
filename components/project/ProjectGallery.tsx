@@ -7,6 +7,7 @@ import { siteConfig } from "@/lib/site-config";
 import { useAudio } from "@/components/audio/AudioManager";
 import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useLanguage } from "@/context/LanguageContext";
 import GlareHover from "@/components/reactbits/GlareHover";
 import DevlogPlayer from "./DevlogPlayer";
 
@@ -18,6 +19,7 @@ import DevlogPlayer from "./DevlogPlayer";
 export default function ProjectGallery() {
   const reduced = useReducedMotion();
   const { play } = useAudio();
+  const { t } = useLanguage();
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -106,7 +108,7 @@ export default function ProjectGallery() {
   };
 
   const step = (dir: 1 | -1) => {
-    play("press");
+    play("shutter");
     goTo(index + dir);
   };
 
@@ -126,11 +128,10 @@ export default function ProjectGallery() {
         <div>
           <p className="technical-label technical-label--bright" data-reveal="label">
             <span className="dot" aria-hidden="true" />
-            Devlog / In development
+            {t.project.devlogTitle}
           </p>
           <p className="body" data-reveal="fade" style={{ margin: "8px 0 0" }}>
-            Real captures from the engine as Guilty takes shape. Systems, effects and characters —
-            nothing here is final.
+            {t.project.devlogSub}
           </p>
         </div>
         <div className="gallery__controls" data-reveal="fade">
@@ -219,9 +220,11 @@ export default function ProjectGallery() {
                     glareSize={220}
                   />
                   <span className="devlog-card__meta">
-                    <span className="technical-label technical-label--bright">{entry.title}</span>
+                    <span className="technical-label technical-label--bright">
+                      {t.devlogEntries[entry.id]?.title || entry.title}
+                    </span>
                     <span className="technical-label">
-                      {entry.tag}
+                      {t.devlogEntries[entry.id]?.tag || entry.tag}
                       {entry.kind === "video" && ` · ${entry.duration}`}
                     </span>
                   </span>

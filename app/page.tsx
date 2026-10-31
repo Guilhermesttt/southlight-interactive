@@ -1,4 +1,5 @@
 import AudioManager from "@/components/audio/AudioManager";
+import { LanguageProvider } from "@/context/LanguageContext";
 import ContactSection from "@/components/contact/ContactSection";
 import Hero from "@/components/hero/Hero";
 import Footer from "@/components/layout/Footer";
@@ -10,27 +11,31 @@ import PhilosophySection from "@/components/philosophy/PhilosophySection";
 import ProjectSection from "@/components/project/ProjectSection";
 import SoundtrackSection from "@/components/soundtrack/SoundtrackSection";
 import StudioSection from "@/components/studio/StudioSection";
+import AmbientGlitchEffect from "@/components/motion/AmbientGlitchEffect";
 
 export default function Home() {
   return (
-    <AudioManager>
-      <a className="skip-link" href="#studio">
-        Skip to content
-      </a>
-      <SmoothScroll />
-      <Preloader />
-      <Header />
-      <main>
-        <Hero />
-        <StudioSection />
-        <ProjectSection />
-        <PhilosophySection />
-        <SoundtrackSection />
-        <ContactSection />
-      </main>
-      <Footer />
-      <CustomCursor />
-      <div className="grain" aria-hidden="true" />
-    </AudioManager>
+    <LanguageProvider>
+      <AudioManager>
+        <a className="skip-link" href="#studio">
+          Skip to content
+        </a>
+        <SmoothScroll />
+        <Preloader />
+        <Header />
+        <main>
+          <Hero />
+          <StudioSection />
+          <ProjectSection />
+          <PhilosophySection />
+          <SoundtrackSection />
+          <ContactSection />
+        </main>
+        <Footer />
+        <CustomCursor />
+        <AmbientGlitchEffect />
+        <div className="grain" aria-hidden="true" />
+      </AudioManager>
+    </LanguageProvider>
   );
 }

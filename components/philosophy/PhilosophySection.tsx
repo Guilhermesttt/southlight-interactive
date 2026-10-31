@@ -6,6 +6,7 @@ import { revealSection } from "@/lib/animations/scroll-animations";
 import AnimatedText from "@/components/ui/AnimatedText";
 import SectionLabel from "@/components/ui/SectionLabel";
 import { ambientVideos } from "@/lib/site-config";
+import { useLanguage } from "@/context/LanguageContext";
 import PhilosophyItem, { type DnaItem } from "./PhilosophyItem";
 
 const ITEMS: DnaItem[] = [
@@ -38,6 +39,36 @@ const ITEMS: DnaItem[] = [
 
 export default function PhilosophySection() {
   const root = useRef<HTMLElement>(null);
+  const { t } = useLanguage();
+
+  const items: DnaItem[] = [
+    {
+      num: "01",
+      title: t.philosophy.items[0]?.title || "Atmosphere",
+      quote: t.philosophy.items[0]?.desc || "We believe the environment is part of the narrative.",
+      plate: "room",
+      asset: "philosophy-atmosphere.webp",
+      tag: "Cold directional light",
+      video: ambientVideos.atmosphere,
+    },
+    {
+      num: "02",
+      title: t.philosophy.items[1]?.title || "Story",
+      quote: t.philosophy.items[1]?.desc || "Every detail should contribute to the world we create.",
+      plate: "story",
+      asset: "philosophy-story.webp",
+      tag: "Environmental storytelling",
+      video: ambientVideos.abstractFog,
+    },
+    {
+      num: "03",
+      title: t.philosophy.items[2]?.title || "Sound",
+      quote: t.philosophy.items[2]?.desc || "Silence can be as powerful as the loudest moment.",
+      plate: "sound",
+      asset: "philosophy-sound.webp",
+      tag: "Signal / Noise floor",
+    },
+  ];
 
   useGSAP(
     () => {
@@ -68,22 +99,19 @@ export default function PhilosophySection() {
     <section ref={root} id="philosophy" className="section" tabIndex={-1} aria-labelledby="philosophy-title">
       <div className="container">
         <div className="philosophy__intro">
-          <SectionLabel index="03" label="Creative Philosophy" meta="Our creative DNA" />
+          <SectionLabel index="03" label={t.philosophy.label} meta={t.philosophy.meta} />
           <div className="rule" data-reveal="rule" />
           <AnimatedText
             id="philosophy-title"
             className="section-title"
             lines={[
-              "What we",
-              <>
-                <span className="serif">refuse</span> to lose.
-              </>,
+              t.philosophy.title,
             ]}
           />
         </div>
 
         <div className="philosophy__grid">
-          {ITEMS.map((item) => (
+          {items.map((item) => (
             <PhilosophyItem key={item.num} item={item} />
           ))}
         </div>
