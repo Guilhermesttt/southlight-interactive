@@ -36,6 +36,8 @@ Register every external asset here before it ships.
 
 | React Bits components (`components/reactbits/`): LightRays, MetallicPaint, Dither, SpotlightCard, GlareHover, Shuffle, GlitchText | David Haz | https://reactbits.dev | MIT + Commons Clause — free for commercial use in a site; components may not be resold or redistributed on their own | Keep copyright notice | 2026-10-31 | Hero rays, hero chrome logo, Guilty stage dither, philosophy spotlight, devlog glare, section label shuffle, Guilty glitch title |
 
+> **Unused alternative:** `public/assets/audio/sfx/` (33 files) and `scripts/audio/generate-sfx.mjs` hold an original, fully synthesised replacement for the Camera/Menu cues (no third-party material, no license needed). They are not wired in; to switch, point the paths in `lib/audio/audio-engine.ts` at them.
+
 > **Unicorn shaders are currently off** (`siteConfig.unicornEnabled = false`) to avoid the free-plan watermark. Every slot shows its static fallback; the X-ray studies and footer logo sequence are hidden until re-enabled.
 
 > **Unpublished (Unicorn free-plan limit):** "Prismatic" (retitled GUILTY, silver prism) and "Retro Plasma" (recoloured steel) are adapted in the editor but publishing returns 403 — likely the free plan's published-scene limit.

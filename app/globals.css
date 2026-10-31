@@ -1123,7 +1123,7 @@ canvas {
 .preloader__flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(223, 230, 232, 0.45), transparent 75%);
+  background: radial-gradient(ellipse 70% 80% at 50% 45%, rgba(238, 247, 250, 0.95), rgba(188, 208, 214, 0.5) 55%, transparent 88%);
   pointer-events: none;
   opacity: 0;
   z-index: 10;
@@ -2382,6 +2382,115 @@ canvas {
   letter-spacing: inherit;
   color: inherit;
 }
+
+
+/* ───────────────────────── 20 · DOOR TRANSITION ───────────────────────── */
+
+/* Gate → home: a steel door the light forces its way through. */
+.door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.door__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.15%;
+  will-change: transform;
+  background:
+    /* welded horizontal plates */
+    repeating-linear-gradient(180deg, transparent 0 calc(25% - 1px), rgba(168, 185, 187, 0.17) calc(25% - 1px) 25%),
+    /* brushed vertical grain */
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 5px),
+    /* rust bleeding from the top edge */
+    radial-gradient(ellipse 70% 45% at 30% 0%, rgba(120, 72, 52, 0.14), transparent 70%),
+    linear-gradient(180deg, #1a1d21 0%, #101316 55%, #090b0d 100%);
+  box-shadow: inset 0 0 10vw rgba(0, 0, 0, 0.5);
+}
+
+.door__leaf--l {
+  left: 0;
+  border-right: 1px solid rgba(168, 185, 187, 0.16);
+}
+.door__leaf--r {
+  right: 0;
+  border-left: 1px solid rgba(168, 185, 187, 0.16);
+}
+
+/* Rivets along the seam. */
+.door__leaf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: radial-gradient(circle, rgba(190, 206, 210, 0.5) 0 1.8px, transparent 2.8px) 50% 0 / 10px 12.5vh repeat-y;
+}
+.door__leaf--l::before { right: 3vw; }
+.door__leaf--r::before { left: 3vw; }
+
+/* A bar handle on each leaf. */
+.door__leaf::after {
+  content: "";
+  position: absolute;
+  top: 44%;
+  height: 13%;
+  width: 7px;
+  background: linear-gradient(90deg, #1b1f23, #4a5258 45%, #15191c);
+  box-shadow: 0 0 0 1px rgba(168, 185, 187, 0.16);
+}
+.door__leaf--l::after { right: 6vw; }
+.door__leaf--r::after { left: 6vw; }
+
+/* The cold tube light above the door. */
+.door__cone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 52% 92% at 50% -8%, rgba(190, 212, 218, 0.4), transparent 74%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* The seam of light, which becomes the flood. */
+.door__light {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  translate: -50% 0;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(236, 246, 249, 0.98) 50%, transparent);
+  filter: blur(2px) drop-shadow(0 0 26px rgba(220, 238, 244, 0.6));
+  mix-blend-mode: screen;
+}
+
+/* PS2 scanlines across everything the door shows. */
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+/* Cinematic bars that narrow the frame, then open as the home lands. */
+.letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 12;
+  background: #000;
+  pointer-events: none;
+}
+.letterbox--top { top: 0; }
+.letterbox--bottom { bottom: 0; }
 
 /* ───────────────────────── 16 · REDUCED MOTION ───────────────────────── */
 

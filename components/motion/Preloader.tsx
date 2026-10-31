@@ -17,63 +17,202 @@ const TASK_LABELS = ["Typography", "Assets", "Environment"];
 const MIN_VISIBLE_MS = 1800;
 /** Never hold visitors hostage to a slow network. */
 const MAX_WAIT_MS = 9000;
-/** How long the signal plays over the code before the screen collapses when autoplayed. */
-const TAPE_HOLD_MS = 1400;
-
 type Phase = "loading" | "gate" | "exiting" | "gone";
 
+/** The home screen "adapts" from this glare, in coarse PS2-style steps. */
+const GLARE = "brightness(2.6) contrast(1.6) saturate(0.15)";
+const ADAPTED = "brightness(1) contrast(1) saturate(1)";
+/** Cinematic 2.39:1 bars on a 16:9 viewport, each. */
+const LETTERBOX = "12.5vh";
+
 /**
- * Full-screen loading screen with cinematic CRT analog collapse transition.
+ * Full-screen loading screen. Once you choose, the gate hands off to the
+ * home screen with a survival-horror beat instead of a fade: the screen
+ * glitches out, a flickering light finds a steel door, a latch clicks, the
+ * door gives an inch, then a shove, then swings open and the light floods
+ * in while the picture resolves in stepped PS2 frames under cinematic bars.
+ * Any click or key press while it plays fast-forwards it.
+ *
+ * When loading finishes it always asks "enter with sound or in silence?".
+ * Sound never starts on its own: browsers decide autoplay by how much you
+ * have used the site (so localhost in dev usually allows it, a first-time
+ * visitor never does), which made the question appear only sometimes.
  */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");
-  const autoplayed = useRef(false);
-  const { tryAutoplay, enable, loaderTape, play } = useAudio();
+  const { enable, loaderTape, play } = useAudio();
   const { t } = useLanguage();
   const count = useSyncExternalStore(subscribeTasks, completedCount, () => 0);
   const total = LOAD_TASKS.length;
 
-  // Report real loading work, and try to start sound straight away.
+  // Report real loading work.
   useEffect(() => {
     lockScroll(true);
     document.fonts.ready.then(() => completeTask("fonts"));
     if (document.readyState === "complete") completeTask("assets");
     else window.addEventListener("load", () => completeTask("assets"), { once: true });
+  }, []);
 
-    tryAutoplay().then((ok) => {
-      autoplayed.current = ok;
-      if (ok) loaderTape(true);
-    });
-  }, [tryAutoplay, loaderTape]);
+  const exit = useCallback(
+    (withSound: boolean) => {
+      setPhase("exiting");
+      loaderTape(false);
+      const el = root.current;
+      const hero = document.getElementById("top");
 
-  const exit = useCallback(() => {
-    setPhase("exiting");
-    loaderTape(false);
-    const el = root.current;
-    const finish = () => {
-      lockScroll(false);
-      setPhase("gone");
-      startIntro();
-    };
-    if (!el || prefersReducedMotion()) {
-      gsap.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.inOut", onComplete: finish });
-      return;
-    }
-    const ui = el.querySelector(".preloader__ui");
-    const screen = el.querySelector(".preloader__screen");
+      let tl: ReturnType<typeof gsap.timeline> | null = null;
+      const skip = () => tl?.timeScale(6);
+      const finish = () => {
+        window.removeEventListener("pointerdown", skip);
+        window.removeEventListener("keydown", skip);
+        if (hero) gsap.set(hero, { clearProps: "filter" });
+        lockScroll(false);
+        setPhase("gone");
+        startIntro();
+      };
 
-    // A short, soft dissolve into the home screen. The hero intro starts
-    // almost immediately so the logo lands as the veil clears.
-    const tl = gsap.timeline({ onComplete: finish });
-    tl.add(() => startIntro(), 0.05)
-      .to(ui, { autoAlpha: 0, y: -4, duration: 0.22, ease: "power2.inOut" }, 0)
-      .to(screen, { scale: 1.015, duration: 0.4, ease: "power2.inOut" }, 0)
-      .to(el, { autoAlpha: 0, duration: 0.4, ease: "power1.inOut" }, 0);
-  }, [loaderTape]);
+      if (!el) {
+        finish();
+        return;
+      }
+      if (prefersReducedMotion()) {
+        gsap.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.inOut", onComplete: finish });
+        return;
+      }
 
-  // When loading is done: exit if sound already runs, otherwise open the gate.
+      const q = gsap.utils.selector(el);
+      const ui = q(".preloader__ui");
+      const screen = q(".preloader__screen");
+      const door = q(".door");
+      const left = q(".door__leaf--l");
+      const right = q(".door__leaf--r");
+      const cone = q(".door__cone");
+      const light = q(".door__light");
+      const flash = q(".preloader__flash");
+      const bars = q(".letterbox");
+
+      el.style.pointerEvents = "none";
+      gsap.set(door, { visibility: "hidden", opacity: 0 });
+      gsap.set([left, right], { xPercent: 0 });
+      gsap.set(light, { width: 2, opacity: 0 });
+      gsap.set([cone, flash], { opacity: 0 });
+      gsap.set(bars, { height: 0 });
+      if (hero) gsap.set(hero, { filter: GLARE });
+
+      window.addEventListener("pointerdown", skip);
+      window.addEventListener("keydown", skip);
+
+      // Linear by default: each step picks its own feel, and the short
+      // keyframe runs below give it the low-frame-rate PS2 stutter.
+      tl = gsap.timeline({ onComplete: finish, defaults: { ease: "none" } });
+
+      // 0.00 — the gate screen glitches and dies.
+      tl.add(() => {
+        if (withSound) play("homeEnter");
+      }, 0)
+        .to(
+          ui,
+          {
+            keyframes: [
+              { x: -7, duration: 0.04 },
+              { x: 9, duration: 0.04 },
+              { x: -4, duration: 0.03 },
+              { x: 0, autoAlpha: 0, duration: 0.05 },
+            ],
+          },
+          0,
+        )
+        .to(screen, { filter: "brightness(2.4) contrast(1.5)", duration: 0.16 }, 0)
+        .set(screen, { autoAlpha: 0 }, 0.2)
+
+        // 0.30 — a fluorescent tube stutters on and shows a steel door.
+        .set(door, { visibility: "visible" }, 0.3)
+        .to(
+          door,
+          {
+            keyframes: [
+              { opacity: 1, duration: 0.03 },
+              { opacity: 0.1, duration: 0.05 },
+              { opacity: 1, duration: 0.03 },
+              { opacity: 0.35, duration: 0.07 },
+              { opacity: 1, duration: 0.04 },
+            ],
+          },
+          0.3,
+        )
+        .to(
+          cone,
+          {
+            keyframes: [
+              { opacity: 0.9, duration: 0.03 },
+              { opacity: 0.1, duration: 0.05 },
+              { opacity: 1, duration: 0.03 },
+              { opacity: 0.3, duration: 0.07 },
+              { opacity: 0.85, duration: 0.2 },
+            ],
+          },
+          0.3,
+        )
+        // The frame tightens to a cinematic slit.
+        .to(bars, { height: LETTERBOX, duration: 0.5, ease: "power2.out" }, 0.4)
+
+        // 0.75 — a latch clicks; a hairline of light shows at the seam.
+        .add(() => {
+          if (withSound) play("shutter");
+        }, 0.75)
+        .to(light, { opacity: 0.9, duration: 0.1 }, 0.75)
+
+        // 0.95 — the door gives an inch. The light flickers through the gap.
+        .to(left, { xPercent: -3, duration: 0.22, ease: "power2.out" }, 0.95)
+        .to(right, { xPercent: 3, duration: 0.22, ease: "power2.out" }, 0.95)
+        .to(light, { width: "3vw", duration: 0.22, ease: "power2.out" }, 0.95)
+        .to(
+          light,
+          {
+            keyframes: [
+              { opacity: 0.4, duration: 0.05 },
+              { opacity: 1, duration: 0.04 },
+              { opacity: 0.55, duration: 0.06 },
+              { opacity: 1, duration: 0.05 },
+            ],
+          },
+          1.2,
+        )
+
+        // 1.35 — a second, harder shove.
+        .to(left, { xPercent: -16, duration: 0.28, ease: "power2.out" }, 1.35)
+        .to(right, { xPercent: 16, duration: 0.28, ease: "power2.out" }, 1.35)
+        .to(light, { width: "16vw", duration: 0.28, ease: "power2.out" }, 1.35)
+
+        // 1.70 — it swings open. The home screen starts building behind it.
+        .set(el, { backgroundColor: "transparent" }, 1.65)
+        .add(() => startIntro(), 1.7)
+        .to(left, { xPercent: -104, duration: 0.95, ease: "power3.inOut" }, 1.7)
+        .to(right, { xPercent: 104, duration: 0.95, ease: "power3.inOut" }, 1.7)
+        .to(light, { width: "140vw", duration: 0.9, ease: "power2.in" }, 1.7)
+
+        // 1.85 — the light hits: boom, flash, and the picture resolves in
+        // coarse steps, the way a PS2 scene settles after a cut.
+        .add(() => {
+          if (withSound) play("gameStart");
+        }, 1.85)
+        .fromTo(flash, { opacity: 0 }, { opacity: 0.9, duration: 0.06 }, 1.85)
+        .to(flash, { opacity: 0, duration: 0.7, ease: "power2.out" }, 1.91)
+        .to(light, { opacity: 0, duration: 0.6 }, 2.2)
+        .to(cone, { opacity: 0, duration: 0.6 }, 2.2);
+      if (hero) tl.to(hero, { filter: ADAPTED, duration: 1.1, ease: "steps(9)" }, 1.9);
+      tl
+        // The bars open last, as the headline lands.
+        .to(bars, { height: 0, duration: 1.0, ease: "power3.inOut" }, 2.1)
+        .to(door, { opacity: 0, duration: 0.3 }, 2.7)
+        .to(el, { autoAlpha: 0, duration: 0.2 }, 3.1);
+    },
+    [loaderTape, play],
+  );
+
+  // When loading is done, open the sound gate.
   useEffect(() => {
     if (phase !== "loading") return;
     const started = performance.now();
@@ -81,8 +220,7 @@ export default function Preloader() {
     const ready = () => {
       if (settled) return;
       settled = true;
-      if (autoplayed.current) window.setTimeout(exit, TAPE_HOLD_MS);
-      else setPhase("gate");
+      setPhase("gate");
     };
     const check = () => {
       if (completedCount() < total) return;
@@ -95,7 +233,7 @@ export default function Preloader() {
       unsub();
       window.clearTimeout(failsafe);
     };
-  }, [phase, total, exit]);
+  }, [phase, total]);
 
   useEffect(() => {
     if (phase === "gate") enterRef.current?.focus();
@@ -103,17 +241,14 @@ export default function Preloader() {
 
   const enterWithSound = async () => {
     setPhase("exiting");
+    // The engine only exists after enable(); the transition's cues follow it.
     await enable();
-    // The engine only exists after enable(), so the cues must follow it.
-    // The camera noise lands with the start cue as the home screen opens.
-    play("gameStart");
-    play("homeEnter");
-    exit();
+    exit(true);
   };
 
   const enterSilent = () => {
     setPhase("exiting");
-    exit();
+    exit(false);
   };
 
   if (phase === "gone") return null;
@@ -140,6 +275,17 @@ export default function Preloader() {
           dpi={1}
         />
       </div>
+
+      {/* Gate → home transition: steel door, light seam, flash, cinematic bars. */}
+      <div className="door" aria-hidden="true">
+        <span className="door__leaf door__leaf--l" />
+        <span className="door__leaf door__leaf--r" />
+        <span className="door__cone" />
+        <span className="door__light" />
+      </div>
+      <span className="preloader__flash" aria-hidden="true" />
+      <span className="letterbox letterbox--top" aria-hidden="true" />
+      <span className="letterbox letterbox--bottom" aria-hidden="true" />
 
       <div className="preloader__ui container">
         <div className="preloader__brand">
