@@ -21,15 +21,15 @@ export default function ProjectOverlay({ open, onClose }: Props) {
 
   const spec = language === "pt"
     ? [
-        ["Gênero", "Survival Horror Psicológico"],
-        ["Status", "Em desenvolvimento ativo"],
-        ["Título", "Guilty"],
+        ["Gênero", "Terror atmosférico em primeira pessoa"],
+        ["Status", "Em produção"],
+        ["Título", "Distimia"],
         ["Plataformas", "A serem anunciadas"],
       ]
     : [
-        ["Genre", "Psychological Survival Horror"],
-        ["Status", "In active development"],
-        ["Title", "Guilty"],
+        ["Genre", "First-person atmospheric horror"],
+        ["Status", "In production"],
+        ["Title", "Distimia"],
         ["Platforms", "To be announced"],
       ];
 
@@ -74,7 +74,7 @@ export default function ProjectOverlay({ open, onClose }: Props) {
             </div>
             <div className="dialog__body">
               <h3 id="project-dialog-title" className="section-title" style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}>
-                <span className="serif">Guilty</span>
+                <span className="serif">Distimia</span>
               </h3>
               <p className="body" style={{ margin: 0, maxWidth: "52ch" }}>
                 {t.project.desc}

@@ -8,7 +8,6 @@ import { useAudio } from "@/components/audio/AudioManager";
 import { useLanguage } from "@/context/LanguageContext";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
-import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import AudioToggle from "@/components/audio/AudioToggle";
 import LanguageToggle from "@/components/layout/LanguageToggle";
 
@@ -67,8 +66,8 @@ export default function MobileMenu({ open, onClose, active }: Props) {
         >
           <div className="overlay__top container">
             <span className="brand-link">
-              <LogoMark size={26} />
-              <Wordmark />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 22, width: "auto" }} />
             </span>
             <button type="button" className="menu-btn" onClick={onClose} style={{ display: "inline-flex" }}>
               {t.project.closeModal || "Close"}

@@ -1,41 +1,45 @@
-import AudioManager from "@/components/audio/AudioManager";
-import { LanguageProvider } from "@/context/LanguageContext";
-import ContactSection from "@/components/contact/ContactSection";
-import Hero from "@/components/hero/Hero";
-import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
+import type { Metadata } from "next";
 import CustomCursor from "@/components/motion/CustomCursor";
-import Preloader from "@/components/motion/Preloader";
 import SmoothScroll from "@/components/motion/SmoothScroll";
-import PhilosophySection from "@/components/philosophy/PhilosophySection";
-import ProjectSection from "@/components/project/ProjectSection";
-import SoundtrackSection from "@/components/soundtrack/SoundtrackSection";
-import StudioSection from "@/components/studio/StudioSection";
-import AmbientGlitchEffect from "@/components/motion/AmbientGlitchEffect";
+import Curtain from "@/components/studio-site/Curtain";
+import Featured from "@/components/studio-site/Featured";
+import DirectorVideoSection from "@/components/studio-site/DirectorVideoSection";
+import Footer from "@/components/studio-site/Footer";
+import Games from "@/components/studio-site/Games";
+import Hero from "@/components/studio-site/Hero";
+import Nav from "@/components/studio-site/Nav";
+import Principles from "@/components/studio-site/Principles";
+import Statement from "@/components/studio-site/Statement";
+import Team from "@/components/studio-site/Team";
+import "./studio.css";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "SouthLight Interactive — Estúdio independente de terror",
+  description:
+    "Estúdio independente de terror focado em experiências psicológicas e de sobrevivência em primeira pessoa. Distimia em produção; Guilty em arquivo.",
+};
+
+export default function HomePage() {
   return (
-    <LanguageProvider>
-      <AudioManager>
-        <a className="skip-link" href="#studio">
-          Skip to content
+    <Curtain>
+      <div className="st">
+        <a className="skip-link" href="#estudio">
+          Pular para o conteúdo
         </a>
         <SmoothScroll />
-        <Preloader />
-        <Header />
+        <Nav />
         <main>
           <Hero />
-          <StudioSection />
-          <ProjectSection />
-          <PhilosophySection />
-          <SoundtrackSection />
-          <ContactSection />
+          <Featured />
+          <Statement />
+          <Games />
+          <DirectorVideoSection />
+          <Principles />
+          <Team />
         </main>
         <Footer />
         <CustomCursor />
-        <AmbientGlitchEffect />
-        <div className="grain" aria-hidden="true" />
-      </AudioManager>
-    </LanguageProvider>
+      </div>
+    </Curtain>
   );
 }

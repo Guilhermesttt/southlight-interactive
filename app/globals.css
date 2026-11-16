@@ -1,3 +1,4 @@
+@import url('https://fonts.cdnfonts.com/css/neue-haas-grotesk-display-pro');
 @import "tailwindcss";
 
 /* ───────────────────────── 01 · TOKENS ───────────────────────── */
@@ -67,9 +68,27 @@
   --color-concrete: var(--concrete);
   --color-warning: var(--warning);
   --color-chrome: var(--chrome);
+  --color-onyx: #0A0A0A;
+  --color-slate-blue: #536878;
+  --color-alabaster: #E5E4E2;
   --font-sans: var(--font-space);
   --font-serif: var(--font-instrument);
   --font-mono: var(--font-plex-mono);
+  --font-nhg: 'Neue Haas Grotesk Display Pro', 'Neue Haas Grotesk', 'Helvetica Neue', Helvetica, var(--font-inter), sans-serif;
+  --font-helvetica: 'Helvetica Neue', 'Neue Haas Grotesk Text Pro', 'Neue Haas Grotesk Display Pro', Helvetica, var(--font-inter), sans-serif;
+  --font-inter: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --animate-fade-in-down: fade-in-down 0.2s ease-out forwards;
+}
+
+@keyframes fade-in-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ───────────────────────── 02 · BASE ───────────────────────── */
@@ -1255,9 +1274,9 @@ canvas {
 
 .hero__mark {
   position: absolute;
-  left: 70%;
+  left: 68%;
   top: 54%;
-  width: clamp(260px, 24vw, 420px);
+  width: clamp(300px, 36vw, 640px);
   translate: -50% -50%;
   pointer-events: none;
 }
@@ -2492,6 +2511,107 @@ canvas {
 .letterbox--top { top: 0; }
 .letterbox--bottom { bottom: 0; }
 
+/* ───────────────────────── 21 · STUDIO SHELL (AWWWARDS AAA) ───────────────────────── */
+
+.studio-shell {
+  --studio-onyx: #0a0a0a;
+  --studio-slate: #536878;
+  --studio-slate-ink: #2f3e49;
+  --studio-slate-light: #a6b7c5;
+  --studio-alabaster: #e5e4e2;
+  background-color: var(--studio-onyx);
+  color: var(--studio-alabaster);
+  scrollbar-width: thin;
+  scrollbar-color: var(--studio-slate) var(--studio-onyx);
+}
+
+.studio-shell ::selection {
+  background: #536878;
+  color: #e5e4e2;
+}
+
+.studio-shell :focus-visible {
+  outline: 1px solid #e5e4e2;
+  outline-offset: 4px;
+}
+
+.studio-shell .studio-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-shell .studio-squircle-lg {
+  border-radius: 34px;
+  corner-shape: squircle;
+}
+
+.studio-shell .studio-squircle {
+  border-radius: 28px;
+  corner-shape: squircle;
+}
+
+.studio-shell .studio-squircle-md {
+  border-radius: 20px;
+  corner-shape: squircle;
+}
+
+.studio-shell .studio-squircle-sm {
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+
+.studio-shell .studio-grid-hairline {
+  border-color: rgba(83, 104, 120, 0.34);
+}
+
+.studio-shell .studio-crosshair {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  pointer-events: none;
+}
+
+.studio-shell .studio-crosshair::before,
+.studio-shell .studio-crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(166, 183, 197, 0.65);
+}
+
+.studio-shell .studio-crosshair::before {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+.studio-shell .studio-crosshair::after {
+  top: 5px;
+  left: 0;
+  height: 1px;
+  width: 11px;
+}
+
+@keyframes studio-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.studio-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: studio-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.studio-marquee-wrap:hover .studio-marquee-track {
+  animation-play-state: paused;
+}
+
 /* ───────────────────────── 16 · REDUCED MOTION ───────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2503,10 +2623,92 @@ canvas {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .grain {
+  .grain,
+  .studio-marquee-track {
     animation: none;
   }
   .project__stage {
     clip-path: none !important;
   }
 }
+
+.hero__distimia {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 40px rgba(168, 60, 50, 0.25));
+}
+@media (max-width: 760px) {
+  .hero__mark {
+    left: 50%;
+    top: 26%;
+    width: 72vw;
+  }
+}
+
+/* Distimia page — mobile touch targets and fit */
+@media (max-width: 760px) {
+  .lang-toggle__btn {
+    min-width: 28px;
+    min-height: 40px;
+  }
+  .site-header .brand-link img {
+    height: 20px !important;
+  }
+  .site-header__inner > span {
+    gap: 8px !important;
+  }
+  .site-header .back-link,
+  .site-header a.technical-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 40px;
+    margin-left: -4px;
+  }
+  .footer .brand-link {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .footer .brand-link a.technical-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-left: 0 !important;
+  }
+  .project__name {
+    font-size: clamp(2.8rem, 15.5vw, 4rem);
+  }
+  .project__actions .btn,
+  .hero__support .btn,
+  .preloader__gate-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .preloader__gate-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .mobile-nav__link {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-tools {
+    gap: 6px;
+  }
+  .lang-toggle {
+    padding: 0 6px;
+    gap: 0;
+  }
+  .site-header .menu-btn {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .audio__toggle {
+    padding-inline: 8px;
+  }
+}
+

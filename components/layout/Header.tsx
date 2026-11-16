@@ -1,17 +1,19 @@
 "use client";
 
+import Link from "next/link";
+import { useCurtain } from "@/components/studio-site/Curtain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudio } from "@/components/audio/AudioManager";
 import AudioToggle from "@/components/audio/AudioToggle";
 import LanguageToggle from "@/components/layout/LanguageToggle";
 import { useLanguage } from "@/context/LanguageContext";
-import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import MobileMenu from "./MobileMenu";
 import Navigation from "./Navigation";
 
 export default function Header() {
+  const { go } = useCurtain();
   const headerRef = useRef<HTMLElement>(null);
   const active = useActiveSection();
   const { setSection, play } = useAudio();
@@ -58,6 +60,7 @@ export default function Header() {
         onFocus={(e) => (e.currentTarget.dataset.hidden = "false")}
       >
         <div className="site-header__inner container" data-intro="header">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 18 }}>
           <a
             href="#top"
             className="brand-link"
@@ -69,9 +72,13 @@ export default function Header() {
               scrollToSection("top");
             }}
           >
-            <LogoMark size={28} />
-            <Wordmark />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 26, width: "auto" }} />
           </a>
+          <Link className="technical-label" href="/" aria-label="Voltar ao estúdio SouthLight" data-cursor="STUDIO" onClick={(e) => { e.preventDefault(); go("/"); }}>
+            ←<span className="back-text"> SouthLight</span>
+          </Link>
+          </span>
 
           <Navigation active={active} />
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { SectionId } from "@/lib/site-config";
 
-const IDS: SectionId[] = ["top", "studio", "project", "philosophy", "soundtrack", "contact"];
+const IDS: SectionId[] = ["top", "studio", "project", "philosophy", "contact"];
 
 /** The section currently crossing the middle band of the viewport. */
 export function useActiveSection() {

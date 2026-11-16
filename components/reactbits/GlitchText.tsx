@@ -23,6 +23,8 @@ interface GlitchTextProps {
   color?: string;
   fontSize?: number | string;
   fontWeight?: number | string;
+  as?: 'div' | 'span';
+  style?: CSSProperties;
 }
 
 interface GlitchSettings {
@@ -136,9 +138,11 @@ const GlitchText: FC<GlitchTextProps> = ({
   burstDuration = 0.6,
   color,
   fontSize,
-  fontWeight
+  fontWeight,
+  as = 'div',
+  style
 }) => {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement & HTMLSpanElement>(null);
   const charRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const settings: GlitchSettings = {
     speed,
@@ -394,11 +398,14 @@ const GlitchText: FC<GlitchTextProps> = ({
     fontSize: typeof fontSize === 'number' ? `${fontSize}px` : fontSize,
     fontWeight,
     '--glitch-color-a': enableShadows ? shadowColors[0] : 'currentColor',
-    '--glitch-color-b': enableShadows ? shadowColors[1] : 'currentColor'
+    '--glitch-color-b': enableShadows ? shadowColors[1] : 'currentColor',
+    ...style
   };
 
+  const Tag = as;
+
   return (
-    <div ref={rootRef} className={`glitch glitch--${safeMode} ${className}`} style={rootStyle}>
+    <Tag ref={rootRef} className={`glitch glitch--${safeMode} ${className}`} style={rootStyle}>
       <span className="glitch__text" aria-hidden={chars ? 'true' : undefined}>
         {chars
           ? chars.map((char, i) => (
@@ -421,7 +428,7 @@ const GlitchText: FC<GlitchTextProps> = ({
       <span className="glitch__slice glitch__slice--a" aria-hidden="true">
         {children}
       </span>
-    </div>
+    </Tag>
   );
 };
 

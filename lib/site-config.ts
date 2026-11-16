@@ -60,7 +60,6 @@ export const navItems = [
   { id: "studio", label: "Studio" },
   { id: "project", label: "Projects" },
   { id: "philosophy", label: "Philosophy" },
-  { id: "soundtrack", label: "Soundtrack" },
   { id: "contact", label: "Contact" },
 ] as const;
 

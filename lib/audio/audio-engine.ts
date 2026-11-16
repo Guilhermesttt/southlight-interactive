@@ -100,8 +100,6 @@ const SECTION_MIX: Record<SectionId, SectionMix> = {
   studio: { drone: 0.1, env: 0.06, hiss: 0.02, metal: 0.07, music: 0.03, score: 1, tone: 9000 },
   project: { drone: 0.2, env: 0.12, hiss: 0.04, metal: 0.24, music: 0, score: 0.95, tone: 7000 },
   philosophy: { drone: 0.08, env: 0.05, hiss: 0.02, metal: 0.05, music: 0.03, score: 1, tone: 9000 },
-  // The theme player has its own graph; the bed stays low here.
-  soundtrack: { drone: 0.05, env: 0.03, hiss: 0.01, metal: 0.02, music: 0, score: 0.3, tone: 4000 },
   contact: { drone: 0.07, env: 0.04, hiss: 0.02, metal: 0.03, music: 0.01, score: 0.85, tone: 5000 },
 };
 

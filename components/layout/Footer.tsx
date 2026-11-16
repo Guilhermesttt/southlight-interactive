@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { useCurtain } from "@/components/studio-site/Curtain";
 import { navItems, siteConfig } from "@/lib/site-config";
-import LogoMark, { Wordmark } from "@/components/brand/LogoMark";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import UnicornCanvas from "@/components/motion/UnicornCanvas";
 import { useAudio } from "@/components/audio/AudioManager";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
+  const { go } = useCurtain();
   const { contactEmail, socials, established } = siteConfig;
   const { play } = useAudio();
   const { t, language } = useLanguage();
@@ -41,8 +43,11 @@ export default function Footer() {
       <div className="container grid-12 footer__grid">
         <div className="footer__brand">
           <span className="brand-link">
-            <LogoMark size={40} />
-            <Wordmark />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 40, width: "auto" }} />
+            <Link className="technical-label" href="/" style={{ marginLeft: 16 }} onClick={(e) => { e.preventDefault(); go("/"); }}>
+              SouthLight Interactive
+            </Link>
           </span>
           <p className="footer__closing">
             {language === "pt" ? "O sinal termina aqui." : "The signal ends here."}

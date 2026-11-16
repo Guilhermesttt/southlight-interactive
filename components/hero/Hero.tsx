@@ -3,10 +3,8 @@
 import { useRef } from "react";
 import { ease, gsap, ScrollTrigger, useGSAP } from "@/lib/animations/gsap-config";
 import { onIntro } from "@/lib/intro";
-import { siteConfig } from "@/lib/site-config";
 import { useAudio } from "@/components/audio/AudioManager";
 import { useLanguage } from "@/context/LanguageContext";
-import MetallicPaint from "@/components/reactbits/MetallicPaint";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import AnimatedText from "@/components/ui/AnimatedText";
 import Button from "@/components/ui/Button";
@@ -102,20 +100,13 @@ export default function Hero() {
       <div className="hero__parallax" aria-hidden="true">
         <div className="hero__mark">
           <div className="hero__mark-reveal" data-intro="mark">
-            <MetallicPaint
-              imageSrc="/assets/brand/southlight-mark-white.svg"
-              color="#dfe6e8"
-              density={2}
-              softness={0.12}
-              dispersion={0.08}
-              distortion={0.06}
-              edgeBend={0.6}
-              angle={70}
-              speed={0.5}
-              scale={0.92}
-              mouseTilt={0.3}
-              dpr={2}
-              className="hero__metal"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="hero__distimia"
+              src="/assets/brand/distimia-logo.png"
+              alt=""
+              width={974}
+              height={350}
             />
           </div>
         </div>
@@ -165,7 +156,7 @@ export default function Hero() {
         <div className="hero__meta-inner container">
           <ScrollIndicator label={t.hero.scrollHint} />
           <p className="technical-label hero__meta-right">
-            Est. {siteConfig.established} / SouthLight
+            Distimia / SouthLight Interactive
           </p>
         </div>
       </div>

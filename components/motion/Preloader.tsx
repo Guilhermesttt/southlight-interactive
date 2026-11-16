@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap } from "@/lib/animations/gsap-config";
-import { completedCount, completeTask, isTaskDone, LOAD_TASKS, startIntro, subscribeTasks } from "@/lib/intro";
+import { completedCount, completeTask, isTaskDone, LOAD_TASKS, resetIntro, startIntro, subscribeTasks } from "@/lib/intro";
 import { ambientVideos, siteConfig } from "@/lib/site-config";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { useAudio } from "@/components/audio/AudioManager";
 import { useLanguage } from "@/context/LanguageContext";
-import LogoMark from "@/components/brand/LogoMark";
 import { lockScroll } from "./SmoothScroll";
 import AmbientVideo from "./AmbientVideo";
 import UnicornCanvas from "./UnicornCanvas";
@@ -49,10 +48,14 @@ export default function Preloader() {
 
   // Report real loading work.
   useEffect(() => {
+    resetIntro();
     lockScroll(true);
     document.fonts.ready.then(() => completeTask("fonts"));
     if (document.readyState === "complete") completeTask("assets");
     else window.addEventListener("load", () => completeTask("assets"), { once: true });
+    return () => {
+      lockScroll(false);
+    };
   }, []);
 
   const exit = useCallback(
@@ -289,8 +292,9 @@ export default function Preloader() {
 
       <div className="preloader__ui container">
         <div className="preloader__brand">
-          <LogoMark size={44} />
-          <p className="technical-label technical-label--bright">SouthLight Interactive</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 44, width: "auto" }} />
+          <p className="technical-label technical-label--bright">Distimia · SouthLight Interactive</p>
         </div>
 
         {phase === "gate" && (

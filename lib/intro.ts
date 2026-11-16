@@ -35,6 +35,10 @@ export function isTaskDone(task: LoadTask) {
   return done.has(task);
 }
 
+export function resetIntro() {
+  introStarted = false;
+}
+
 export function startIntro() {
   if (introStarted) return;
   introStarted = true;

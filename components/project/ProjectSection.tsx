@@ -12,8 +12,6 @@ import Dither from "@/components/reactbits/Dither";
 import GlitchText from "@/components/reactbits/GlitchText";
 import { siteConfig } from "@/lib/site-config";
 import { useLanguage } from "@/context/LanguageContext";
-import DirectorVideo from "./DirectorVideo";
-import ProjectGallery from "./ProjectGallery";
 import ProjectOverlay from "./ProjectOverlay";
 
 export default function ProjectSection() {
@@ -27,8 +25,6 @@ export default function ProjectSection() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         revealSection(root.current!.querySelector(".project__intro") as HTMLElement);
-        revealSection(root.current!.querySelector(".gallery") as HTMLElement, "top 80%");
-        revealSection(root.current!.querySelector(".director") as HTMLElement, "top 80%");
       });
 
       // Cinematic expansion: the frame opens as the visitor walks into it.
@@ -95,7 +91,7 @@ export default function ProjectSection() {
           <Media
             className="project__media"
             plate="transmission"
-            label="Guilty — environmental clue"
+            label="Distimia — atmosphere study"
             reveal={false}
           >
             {siteConfig.unicornEnabled ? (
@@ -143,7 +139,7 @@ export default function ProjectSection() {
             <span />
             <div className="project__copy">
               <h3 className="project__name">
-                <span className="sr-only">Guilty</span>
+                <span className="sr-only">Distimia</span>
                 <span aria-hidden="true">
                   <GlitchText
                     className="project__glitch"
@@ -153,7 +149,7 @@ export default function ProjectSection() {
                     shadowColors={["#a83c32", "#a8b9bb"]}
                     trigger="always"
                   >
-                    Guilty
+                    Distimia
                   </GlitchText>
                 </span>
               </h3>
@@ -176,8 +172,6 @@ export default function ProjectSection() {
           </div>
         </div>
 
-        <ProjectGallery />
-        <DirectorVideo />
       </div>
 
       <ProjectOverlay open={open} onClose={close} />
