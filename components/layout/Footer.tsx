@@ -44,7 +44,7 @@ export default function Footer() {
         <div className="footer__brand">
           <span className="brand-link">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 40, width: "auto" }} />
+            <img src="/assets/brand/distimia-logo.svg" alt="Distimia" width={1675} height={592} style={{ height: 40, width: "auto" }} />
             <Link className="technical-label" href="/" style={{ marginLeft: 16 }} onClick={(e) => { e.preventDefault(); go("/"); }}>
               SouthLight Interactive
             </Link>

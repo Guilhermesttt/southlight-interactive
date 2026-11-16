@@ -1,5 +1,6 @@
 "use client";
 
+import Taped from "@/components/fx/Tape";
 import { animated, useSpring } from "@react-spring/web";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { devlog, type DevlogEntry } from "@/lib/devlog";
@@ -147,6 +148,7 @@ export default function ProjectGallery() {
         </div>
       </div>
 
+      <Taped tapes={[{ at: "tl", src: "t05", tilt: -4 }, { at: "br", src: "t19", tilt: 3 }]}>
       <div
         ref={viewport}
         className="gallery__viewport"
@@ -234,6 +236,7 @@ export default function ProjectGallery() {
           })}
         </animated.div>
       </div>
+      </Taped>
 
       <div className="gallery__progress" aria-hidden="true">
         {devlog.map((s, i) => (

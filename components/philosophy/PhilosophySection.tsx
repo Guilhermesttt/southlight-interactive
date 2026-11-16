@@ -1,5 +1,6 @@
 "use client";
 
+import CobWeb from "@/components/fx/CobWeb";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { revealSection } from "@/lib/animations/scroll-animations";
@@ -97,6 +98,7 @@ export default function PhilosophySection() {
 
   return (
     <section ref={root} id="philosophy" className="section" tabIndex={-1} aria-labelledby="philosophy-title">
+      <CobWeb corner="tl" src="w03" opacity={0.26} />
       <div className="container">
         <div className="philosophy__intro">
           <SectionLabel index="03" label={t.philosophy.label} meta={t.philosophy.meta} />

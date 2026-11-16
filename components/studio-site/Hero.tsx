@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
+import ChromeMark from "@/components/brand/ChromeMark";
+import { onEntryReady } from "@/lib/entry";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import { studio } from "@/lib/studio-content";
 import { useCurtain } from "./Curtain";
@@ -22,9 +24,16 @@ export default function Hero() {
         })
         .to(".st-hero__video", { yPercent: 18, scale: 1.1 }, 0)
         .to(".st-hero__inner", { yPercent: -14, opacity: 0.2 }, 0);
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+      // Held until the company intro hands over (see lib/entry.ts).
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
       tl.from(".st-hero h1 .st-mask > span", { yPercent: 110, duration: 1.3, stagger: 0.12, delay: 0.1 })
         .from(".st-hero [data-rise]", { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, "-=0.8");
+      const off = onEntryReady(() => tl.play());
+      const failsafe = window.setTimeout(() => tl.play(), 9000);
+      return () => {
+        off();
+        window.clearTimeout(failsafe);
+      };
     },
     { scope: root },
   );
@@ -51,6 +60,14 @@ export default function Hero() {
       <div className="st-hero__light" aria-hidden="true" />
 
       <div className="wrap st-hero__inner">
+        <div className="st-hero__head">
+        <div className="st-hero__brand" data-rise>
+          <ChromeMark className="st-hero__mark" />
+          <span className="st-hero__brandname">
+            <strong>SouthLight</strong>
+            <span>Interactive</span>
+          </span>
+        </div>
         <h1 aria-label={studio.headline.join(" ")}>
           {studio.headline.map((line) => (
             <span className="st-mask" key={line} aria-hidden="true">
@@ -58,6 +75,7 @@ export default function Hero() {
             </span>
           ))}
         </h1>
+        </div>
 
         <div className="st-hero__foot">
           <div style={{ display: "grid", gap: 22 }}>

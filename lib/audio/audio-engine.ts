@@ -40,7 +40,10 @@ export type UiSound =
   | "devlogOpen"
   | "devlogClose"
   | "gameStart"
-  | "homeEnter";
+  | "homeEnter"
+  | "stick"
+  | "glitch"
+  | "glitchBig";
 
 const SAMPLES = {
   appear: "/assets/audio/interactions/appearance.mp3",
@@ -114,7 +117,7 @@ const UI_GAIN = 0.5;
 const BED_DUCK = 0.12;
 const SFX_DUCK = 0.3;
 
-const UI_MIN_INTERVAL: Partial<Record<UiSound, number>> = { hover: 90, nav: 70 };
+const UI_MIN_INTERVAL: Partial<Record<UiSound, number>> = { hover: 90, nav: 70, stick: 140, glitch: 700, glitchBig: 3500 };
 
 // Sparse, slightly dissonant pitch set (Hz) for the musical bed.
 const BED_NOTES = [110, 130.81, 146.83, 155.56, 196, 207.65, 233.08];
@@ -321,6 +324,12 @@ export class AudioEngine {
         return this.playSample("gameStart", 0.65);
       case "homeEnter":
         return this.playSample("homeEnter", 0.45);
+      case "stick":
+        return this.stick();
+      case "glitch":
+        return this.glitchSound(false);
+      case "glitchBig":
+        return this.glitchSound(true);
     }
   }
 
@@ -684,6 +693,80 @@ export class AudioEngine {
     src.connect(lp).connect(g).connect(this.reverbSend);
     this.track(src);
     src.start(t, 0, 1.7);
+  }
+
+  /**
+   * Screen glitch: the studio's own camera-noise recordings (the Outlast-style
+   * UI set) cut hard, under a gated static stutter. The big one adds a sub drop.
+   */
+  private glitchSound(big: boolean) {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const pool = big
+      ? this.scareBuffers.length
+        ? this.scareBuffers
+        : this.shutterBuffers
+      : this.shutterBuffers.length
+        ? this.shutterBuffers
+        : this.scareBuffers;
+    if (pool.length) {
+      const buf = pool[Math.floor(Math.random() * pool.length)];
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const g = c.createGain();
+      const len = Math.min(buf.duration, big ? 1.2 : 0.55);
+      g.gain.setValueAtTime(big ? 0.6 : 0.34, t);
+      g.gain.setValueAtTime(big ? 0.6 : 0.34, t + len - 0.08);
+      g.gain.linearRampToValueAtTime(0.0001, t + len);
+      src.connect(g).connect(this.uiBus);
+      if (big) g.connect(this.reverbSend);
+      this.track(src);
+      src.start(t, Math.random() * Math.max(0, buf.duration - len), len);
+    }
+    this.stutter(big ? 0.5 : 0.26, big ? 0.2 : 0.12);
+    if (big) {
+      const o = c.createOscillator();
+      o.frequency.setValueAtTime(96, t);
+      o.frequency.exponentialRampToValueAtTime(26, t + 0.7);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.4, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+      o.connect(g).connect(this.uiBus);
+      this.track(o);
+      o.start(t);
+      o.stop(t + 0.9);
+    }
+  }
+
+  /** Static chopped on and off like a failing signal. */
+  private stutter(seconds: number, gain: number) {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = this.noise;
+    const hp = c.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 1400;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    let at = 0;
+    let on = true;
+    while (at < seconds) {
+      g.gain.setValueAtTime(on ? gain * (0.5 + Math.random() * 0.5) : 0, t + at);
+      at += 0.02 + Math.random() * 0.045;
+      on = !on;
+    }
+    g.gain.setValueAtTime(0, t + seconds);
+    src.connect(hp).connect(g).connect(this.uiBus);
+    this.track(src);
+    src.start(t, Math.random() * 2, seconds + 0.02);
+  }
+
+  /** A strip of tape pressed down: a dry tick and a soft thud. */
+  private stick() {
+    this.click(2600, 0.045, 0.06);
+    this.click(850, 0.09, 0.05);
   }
 
   private metalHit(gain: number, out: AudioNode = this.uiBus) {

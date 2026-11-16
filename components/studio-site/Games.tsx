@@ -7,6 +7,8 @@ import { animated, useSpring, useTransition } from "@react-spring/web";
 import { games } from "@/lib/studio-content";
 import { useFinePointer } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { Tape } from "@/components/fx/Tape";
+import CobWeb from "@/components/fx/CobWeb";
 import { useCurtain } from "./Curtain";
 
 export default function Games() {
@@ -49,6 +51,7 @@ export default function Games() {
 
   return (
     <section id="jogos" ref={rootRef} className="st-section" tabIndex={-1}>
+      <CobWeb corner="tr" src="w09" opacity={0.3} />
       <div className="wrap">
         <div className="st-head">
           <h2>Jogos</h2>
@@ -117,6 +120,8 @@ export default function Games() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={games[idx].preview} alt="" data-fit={games[idx].previewFit} />
+              <Tape at="tl" src="t19" tilt={-6} />
+              <Tape at="br" src="t05" tilt={4} />
             </animated.div>
           ),
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import GlitchLogo from "@/components/brand/GlitchLogo";
 import { useRef } from "react";
 import { ease, gsap, ScrollTrigger, useGSAP } from "@/lib/animations/gsap-config";
 import { onIntro } from "@/lib/intro";
@@ -100,14 +101,7 @@ export default function Hero() {
       <div className="hero__parallax" aria-hidden="true">
         <div className="hero__mark">
           <div className="hero__mark-reveal" data-intro="mark">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="hero__distimia"
-              src="/assets/brand/distimia-logo.png"
-              alt=""
-              width={974}
-              height={350}
-            />
+            <GlitchLogo className="hero__distimia" />
           </div>
         </div>
       </div>

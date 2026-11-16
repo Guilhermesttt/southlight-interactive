@@ -1,5 +1,7 @@
 "use client";
 
+import CobWeb from "@/components/fx/CobWeb";
+import Crack from "@/components/fx/Crack";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { principles } from "@/lib/studio-content";
@@ -24,6 +26,8 @@ export default function Principles() {
 
   return (
     <section id="principios" ref={root} className="st-section" tabIndex={-1}>
+      <CobWeb corner="tl" src="w01" opacity={0.26} width="min(38vw, 440px)" />
+      <Crack side="r" top="68%" />
       <div className="wrap">
         <div className="st-head">
           <h2>Princípios</h2>

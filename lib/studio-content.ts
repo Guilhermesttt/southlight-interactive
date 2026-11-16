@@ -3,9 +3,9 @@
 export const studio = {
   name: "SouthLight Interactive",
   est: "2026",
-  headline: ["Jogos onde a mente", "do jogador é o cenário."],
+  headline: ["Estúdio independente", "de terror psicológico."],
   lede:
-    "Estúdio independente de terror focado em experiências psicológicas e de sobrevivência em primeira pessoa, construindo tensão através de som, atmosfera e presença tátil.",
+    "A SouthLight Interactive cria jogos de terror em primeira pessoa, onde som, atmosfera e presença tátil constroem a tensão. Distimia é o nosso projeto atual.",
   facts: [
     { value: "2026", label: "Fundação" },
     { value: "6", label: "Pessoas" },
@@ -60,7 +60,7 @@ export const games: Game[] = [
     text:
       "Paranoia, deterioração da memória e áudio espacial. É o projeto atual de toda a equipe.",
     href: "/distimia",
-    preview: "/assets/brand/distimia-logo.png",
+    preview: "/assets/brand/distimia-logo.svg",
     previewFit: "contain",
   },
   {

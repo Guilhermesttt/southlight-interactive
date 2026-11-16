@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FxLayer from "@/components/fx/FxLayer";
 import CustomCursor from "@/components/motion/CustomCursor";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Curtain from "@/components/studio-site/Curtain";
@@ -38,6 +39,7 @@ export default function HomePage() {
           <Team />
         </main>
         <Footer />
+        <FxLayer />
         <CustomCursor />
       </div>
     </Curtain>

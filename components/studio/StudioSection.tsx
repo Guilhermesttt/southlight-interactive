@@ -1,5 +1,7 @@
 "use client";
 
+import CobWeb from "@/components/fx/CobWeb";
+import Crack from "@/components/fx/Crack";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { parallax, revealSection } from "@/lib/animations/scroll-animations";
@@ -29,6 +31,8 @@ export default function StudioSection() {
 
   return (
     <section ref={root} id="studio" className="section" tabIndex={-1} aria-labelledby="studio-title">
+      <CobWeb corner="tr" src="w07" opacity={0.28} />
+      <Crack side="l" top="55%" />
       <div className="container">
         <SectionLabel index="01" label={t.studio.label} meta={t.studio.meta} />
         <div className="rule" data-reveal="rule" />

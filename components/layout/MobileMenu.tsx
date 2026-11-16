@@ -67,7 +67,7 @@ export default function MobileMenu({ open, onClose, active }: Props) {
           <div className="overlay__top container">
             <span className="brand-link">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 22, width: "auto" }} />
+              <img src="/assets/brand/distimia-logo.svg" alt="Distimia" width={1675} height={592} style={{ height: 22, width: "auto" }} />
             </span>
             <button type="button" className="menu-btn" onClick={onClose} style={{ display: "inline-flex" }}>
               {t.project.closeModal || "Close"}

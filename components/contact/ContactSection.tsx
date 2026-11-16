@@ -1,5 +1,6 @@
 "use client";
 
+import Crack from "@/components/fx/Crack";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { revealSection } from "@/lib/animations/scroll-animations";
@@ -36,6 +37,7 @@ export default function ContactSection() {
 
   return (
     <section ref={root} id="contact" className="section contact" tabIndex={-1} aria-labelledby="contact-title">
+      <Crack side="r" top="40%" />
       <div className="contact__light" aria-hidden="true">
         <div className="media__plate plate--signal" style={{ inset: 0 }} />
         {!siteConfig.unicornEnabled && (

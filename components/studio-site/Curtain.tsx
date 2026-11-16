@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import LogoMark from "@/components/brand/LogoMark";
+import { fireGlitch } from "@/lib/glitch";
+import { useSfx } from "@/components/fx/useSfx";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 
 type Ctx = { go: (href: string) => void };
@@ -20,10 +22,10 @@ function Emblem({ path, variant }: { path: string; variant: string }) {
       // eslint-disable-next-line @next/next/no-img-element
       <img
         className={`st-em st-em--h ${variant}`}
-        src="/assets/brand/distimia-logo.png"
+        src="/assets/brand/distimia-logo.svg"
         alt=""
-        width={974}
-        height={350}
+        width={1675}
+        height={592}
         style={{ height: "clamp(56px, 9vw, 96px)", width: "auto" }}
       />
     );
@@ -46,6 +48,7 @@ export default function Curtain({ children, arrival = true }: { children: ReactN
   const [target, setTarget] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
   const [again] = useState(() => booted);
+  const play = useSfx();
 
   useEffect(() => {
     booted = true;
@@ -63,10 +66,12 @@ export default function Curtain({ children, arrival = true }: { children: ReactN
         router.push(href);
         return;
       }
+      play("transition");
+      fireGlitch(2, { silent: true, force: true });
       setTarget(href);
       timer.current = window.setTimeout(() => router.push(href), 950);
     },
-    [pathname, router, target],
+    [pathname, router, target, play],
   );
 
   const cols = Array.from({ length: COLS }, (_, i) => i);

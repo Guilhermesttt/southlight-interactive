@@ -366,7 +366,7 @@ export default function FeaturesSection() {
                       <div className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src="/assets/brand/distimia-logo.png"
+                          src="/assets/brand/distimia-logo.svg"
                           alt="Distimia"
                           className="h-6 w-auto object-contain opacity-90 drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)]"
                         />
@@ -390,7 +390,7 @@ export default function FeaturesSection() {
                     <span className="sr-only">DISTIMIA</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/assets/brand/distimia-logo.png"
+                      src="/assets/brand/distimia-logo.svg"
                       alt="DISTIMIA"
                       className="h-12 w-auto select-none object-contain transition-all duration-500 hover:scale-[1.02] hover:drop-shadow-[0_0_24px_rgba(220,38,38,0.28)] sm:h-14 md:h-16"
                     />
@@ -881,7 +881,7 @@ export default function FeaturesSection() {
                   <span className="sr-only">DISTIMIA</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/assets/brand/distimia-logo.png"
+                    src="/assets/brand/distimia-logo.svg"
                     alt="DISTIMIA"
                     className="h-10 w-auto select-none object-contain sm:h-12"
                   />

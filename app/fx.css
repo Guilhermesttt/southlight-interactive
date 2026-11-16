@@ -1,0 +1,444 @@
+/* Motion tokens (transitions.dev scale) used by the screen transitions */
+:root {
+  --duration-stagger: 40ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --blur-small: 2px;
+  --blur-medium: 3px;
+  --scale-large: 0.96;
+  /* page-level: a curtain is a bigger surface than a dropdown */
+  --page-col: 700ms;
+  --page-seam: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ───────────────────────── FX · tape, glass, webs, grain, sound ─────────────────────────
+   Decorative 2D assets (Resource Boy textures, optimised in /public/assets/fx).
+   Everything here is pointer-events: none and ignored by assistive tech. */
+
+/* Film grain: the real noise texture, jittered in steps. */
+.grain {
+  background-image: url("/assets/fx/noise/n005.webp");
+  background-size: 384px 384px;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+/* Tape */
+.fx-taped {
+  position: relative;
+}
+.fx-tape {
+  --w: clamp(72px, 8.5vw, 132px);
+  position: absolute;
+  z-index: 6;
+  width: var(--w);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--tx), var(--ty)) rotate(calc(var(--base) + var(--tilt, 0deg))) scale(1.28);
+  transition:
+    opacity 0.45s ease,
+    transform 0.75s cubic-bezier(0.2, 0.9, 0.2, 1);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5));
+}
+.fx-tape img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.88;
+}
+.fx-tape[data-in="true"] {
+  opacity: 1;
+  transform: translate(var(--tx), var(--ty)) rotate(calc(var(--base) + var(--tilt, 0deg))) scale(1);
+}
+.fx-tape[data-at="tl"] { left: 0; top: 0; --tx: -36%; --ty: -40%; --base: -40deg; }
+.fx-tape[data-at="tr"] { right: 0; top: 0; --tx: 36%; --ty: -40%; --base: 40deg; }
+.fx-tape[data-at="bl"] { left: 0; bottom: 0; --tx: -36%; --ty: 40%; --base: 40deg; }
+.fx-tape[data-at="br"] { right: 0; bottom: 0; --tx: 36%; --ty: 40%; --base: -40deg; }
+.fx-tape[data-at="top"] { left: 50%; top: 0; --tx: -50%; --ty: -46%; --base: -3deg; }
+.fx-tape[data-at="bottom"] { left: 50%; bottom: 0; --tx: -50%; --ty: 46%; --base: 2deg; }
+
+/* Cobwebs */
+.st-section,
+.st-footer,
+.st-dist__foot {
+  position: relative;
+}
+.fx-web {
+  --w: min(42vw, 520px);
+  --k: 0.9;
+  position: absolute;
+  z-index: 1;
+  width: var(--w);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 1.6s ease,
+    transform 2.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-mask-image: radial-gradient(ellipse at var(--ox, 0%) var(--oy, 0%), #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse at var(--ox, 0%) var(--oy, 0%), #000 25%, transparent 78%);
+  transform: scale(var(--k));
+}
+.fx-web img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(var(--sx), var(--sy));
+}
+.fx-web[data-in="true"] {
+  --k: 1;
+  opacity: var(--o, 0.32);
+}
+.fx-web[data-corner="tl"] { left: 0; top: 0; --sx: 1; --sy: 1; --ox: 0%; --oy: 0%; transform-origin: 0 0; }
+.fx-web[data-corner="tr"] { right: 0; top: 0; --sx: -1; --sy: 1; --ox: 0%; --oy: 0%; transform-origin: 100% 0; }
+.fx-web[data-corner="bl"] { left: 0; bottom: 0; --sx: 1; --sy: -1; --ox: 0%; --oy: 0%; transform-origin: 0 100%; }
+.fx-web[data-corner="br"] { right: 0; bottom: 0; --sx: -1; --sy: -1; --ox: 0%; --oy: 0%; transform-origin: 100% 100%; }
+
+/* Cracked glass hugging a screen edge (components/fx/Crack.tsx). The impact
+   point sits just inside the edge; the viewport cuts the rest off. */
+.fx-crack {
+  --w: min(86vw, 1150px);
+  position: absolute;
+  z-index: 0;
+  width: var(--w);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transform: translate(var(--shift, 30%), -50%) rotate(var(--rot, 0deg)) scale(0.94);
+  transition:
+    opacity 0.12s steps(2),
+    transform 0.5s cubic-bezier(0.1, 0.9, 0.2, 1);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 38%, transparent 74%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 38%, transparent 74%);
+}
+.fx-crack[data-side="l"] { left: 0; }
+.fx-crack[data-side="r"] { right: 0; }
+.fx-crack img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleX(var(--fx, 1));
+}
+.fx-crack[data-in="true"] {
+  opacity: var(--o, 0.42);
+  transform: translate(var(--shift, 30%), -50%) rotate(var(--rot, 0deg)) scale(1);
+}
+
+/* Keep copy above the glass. */
+.st-section > .wrap,
+.st-footer > .wrap,
+.st-dist__foot > .wrap,
+.st-featured__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Screen glitch (components/fx/ScreenGlitch.tsx). The page is filtered only
+   while html.sl-glitching is set. Bars use difference blending so they invert
+   whatever is beneath instead of adding a flash of their own. */
+html.sl-glitching {
+  filter: url(#sl-screen);
+}
+html.sl-freeze *,
+html.sl-freeze *::before,
+html.sl-freeze *::after {
+  animation-play-state: paused !important;
+}
+.sl-glitch {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+html.sl-glitching .sl-glitch {
+  visibility: visible;
+}
+.sl-glitch__bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: #8a8a8a;
+  mix-blend-mode: difference;
+  opacity: 0;
+}
+.sl-glitch__noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: url("/assets/fx/noise/n001.webp") 0 0 / 256px 256px;
+  mix-blend-mode: hard-light;
+  filter: contrast(2.2);
+}
+.sl-glitch__crack {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-position: center;
+  background-size: cover;
+  mix-blend-mode: screen;
+}
+.sl-glitch__crack[data-pick="0"] { background-image: url("/assets/fx/crack/full0.webp"); }
+.sl-glitch__crack[data-pick="1"] { background-image: url("/assets/fx/crack/full1.webp"); }
+.sl-glitch__crack[data-pick="2"] { background-image: url("/assets/fx/crack/full2.webp"); }
+.sl-glitch__crack[data-pick="3"] { background-image: url("/assets/fx/crack/full3.webp"); }
+.sl-glitch__vig {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 35%, rgb(120 0 0 / 0.9) 130%);
+  mix-blend-mode: multiply;
+}
+
+/* Sound switch */
+.fx-sound {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.8;
+  transition: opacity 0.25s;
+}
+.fx-sound:hover,
+.fx-sound:focus-visible {
+  opacity: 1;
+}
+.fx-sound:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+}
+.fx-sound__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.fx-sound__bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+  transform-origin: bottom;
+}
+.fx-sound[aria-pressed="true"] .fx-sound__bars i {
+  animation: fx-bar 0.9s ease-in-out infinite;
+}
+.fx-sound[aria-pressed="true"] .fx-sound__bars i:nth-child(2) { animation-delay: -0.3s; }
+.fx-sound[aria-pressed="true"] .fx-sound__bars i:nth-child(3) { animation-delay: -0.6s; }
+.fx-sound[aria-pressed="true"] .fx-sound__bars i:nth-child(4) { animation-delay: -0.15s; }
+@keyframes fx-bar {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+
+@media (max-width: 760px) {
+  .fx-tape { --w: clamp(56px, 16vw, 84px); }
+  .fx-web { --w: 62vw; }
+  .fx-sound span:last-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-tape,
+  .fx-web,
+  .fx-crack {
+    transition: none;
+  }
+  .fx-sound[aria-pressed="true"] .fx-sound__bars i {
+    animation: none;
+    height: 8px;
+  }
+}
+
+/* ───────────────────────── Intro (components/fx/Intro.tsx) ───────────────────────── */
+html.sl-seen .sl-intro {
+  display: none;
+}
+/* First visit: the page's own arrival curtain is skipped; the intro leads. */
+html.sl-pending .st-load {
+  display: none;
+}
+.sl-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #050506;
+  color: #e5e4e2;
+  font-family: var(--font-space), "Helvetica Neue", Arial, sans-serif;
+  transition: opacity 0.9s ease;
+}
+.sl-intro[data-phase="out"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sl-intro__gate,
+.sl-intro__lockup {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+/* Gate -> lockup: the gate arrives with a soft cross-blur rise, the lockup
+   then takes the same black without a hard cut. */
+.sl-intro__gate > * {
+  animation: sl-rise var(--duration-very-slow) var(--ease-smooth-out) both;
+  animation-delay: calc(var(--k, 0) * var(--duration-stagger) * 2);
+}
+.sl-intro__gate > :nth-child(1) { --k: 0; }
+.sl-intro__gate > :nth-child(2) { --k: 1; }
+.sl-intro__gate > :nth-child(3) { --k: 2; }
+.sl-intro__gate > :nth-child(4) { --k: 3; }
+.sl-intro__lockup {
+  animation: sl-lockup-in var(--duration-quick) var(--ease-out) both;
+}
+@keyframes sl-rise {
+  from { opacity: 0; transform: translateY(var(--distance-medium)); filter: blur(var(--blur-medium)); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes sl-lockup-in {
+  from { opacity: 0; filter: blur(var(--blur-small)); }
+  to { opacity: 1; filter: blur(0); }
+}
+.sl-intro__gate {
+  gap: 22px;
+  padding: 24px;
+}
+.sl-intro__gate-mark {
+  display: block;
+  width: 48px;
+  height: auto;
+}
+.sl-intro__gate-text {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgb(229 228 226 / 0.62);
+}
+.sl-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 10px;
+}
+.sl-intro__btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 14px 26px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(229 228 226 / 0.7);
+  border: 1px solid rgb(229 228 226 / 0.18);
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background 0.25s;
+}
+.sl-intro__btn:hover,
+.sl-intro__btn:focus-visible {
+  color: #fff;
+  border-color: rgb(229 228 226 / 0.6);
+}
+.sl-intro__btn--solid {
+  background: #e5e4e2;
+  color: #08090b;
+  border-color: #e5e4e2;
+}
+.sl-intro__btn--solid:hover,
+.sl-intro__btn--solid:focus-visible {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.sl-intro__btn:focus-visible {
+  outline: 2px solid #e5e4e2;
+  outline-offset: 4px;
+}
+.sl-intro__hint {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: rgb(229 228 226 / 0.4);
+}
+
+/* Lockup: mark, SouthLight, Interactive. Each part lands on a beat. */
+.sl-intro__lockup {
+  gap: clamp(14px, 2.4vw, 26px);
+}
+.sl-intro__mark {
+  display: block;
+  opacity: 0;
+}
+.sl-intro__mark svg {
+  display: block;
+  width: clamp(64px, 9vw, 110px);
+  height: auto;
+}
+.sl-intro__word {
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(2.8rem, 11vw, 8.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.sl-intro__part {
+  display: inline-block;
+  opacity: 0;
+}
+.sl-intro__part--light {
+  font-weight: 300;
+  color: rgb(229 228 226 / 0.86);
+}
+.sl-intro__sub {
+  opacity: 0;
+  font-size: clamp(0.78rem, 1.5vw, 1.15rem);
+  font-weight: 500;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  padding-left: 0.5em;
+  color: rgb(229 228 226 / 0.66);
+}
+.sl-intro [data-on="true"] {
+  opacity: 1;
+  animation: sl-beat 0.34s steps(1) both;
+}
+@keyframes sl-beat {
+  0% { opacity: 1; transform: translateX(-8px); text-shadow: 4px 0 rgb(255 42 42 / 0.6), -4px 0 rgb(42 212 255 / 0.5); }
+  14% { opacity: 1; transform: translateX(7px); text-shadow: 4px 0 rgb(255 42 42 / 0.7), -4px 0 rgb(42 212 255 / 0.6); }
+  30% { opacity: 0.15; transform: translateX(-3px); }
+  46% { opacity: 1; transform: translateX(3px); text-shadow: -3px 0 rgb(255 42 42 / 0.6), 3px 0 rgb(42 212 255 / 0.5); }
+  70% { opacity: 0.7; transform: none; text-shadow: none; }
+  100% { opacity: 1; transform: none; text-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-intro [data-on="true"],
+  .sl-intro__gate > *,
+  .sl-intro__lockup {
+    animation: none;
+  }
+  .sl-intro {
+    transition-duration: 0.2s;
+  }
+}

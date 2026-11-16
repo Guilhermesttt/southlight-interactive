@@ -405,7 +405,7 @@ export default function Navbar() {
                   <span className="sr-only">DISTIMIA</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/assets/brand/distimia-logo.png"
+                    src="/assets/brand/distimia-logo.svg"
                     alt="DISTIMIA"
                     className="h-6 w-auto select-none object-contain"
                   />

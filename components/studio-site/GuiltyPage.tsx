@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
+import { onEntryReady } from "@/lib/entry";
 import { studio } from "@/lib/studio-content";
 import { LanguageProvider } from "@/context/LanguageContext";
 import ProjectGallery from "@/components/project/ProjectGallery";
 import DirectorVideo from "@/components/project/DirectorVideo";
-import AudioManager from "@/components/audio/AudioManager";
+import CobWeb from "@/components/fx/CobWeb";
+import Crack from "@/components/fx/Crack";
+import FxLayer from "@/components/fx/FxLayer";
+import SoundToggle from "@/components/fx/SoundToggle";
 import CustomCursor from "@/components/motion/CustomCursor";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import Curtain, { useCurtain } from "./Curtain";
@@ -34,7 +38,10 @@ function GameNav() {
         <span className="st-nav__brand" aria-current="page">
           Guilty
         </span>
-        {link("/distimia", "Distimia")}
+        <span style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          <SoundToggle />
+          {link("/distimia", "Distimia")}
+        </span>
       </div>
     </header>
   );
@@ -47,10 +54,16 @@ function Body() {
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
+      const tl = gsap
+        .timeline({ defaults: { ease: "expo.out" }, paused: true })
         .from(".st-guilty__h1 .st-mask > span", { yPercent: 110, duration: 1.3 })
         .from(".st-guilty [data-rise]", { y: 22, opacity: 0, duration: 1, stagger: 0.1 }, "-=0.8");
+      const off = onEntryReady(() => tl.play());
+      const failsafe = window.setTimeout(() => tl.play(), 9000);
+      return () => {
+        off();
+        window.clearTimeout(failsafe);
+      };
     },
     { scope: root },
   );
@@ -82,6 +95,7 @@ function Body() {
       </section>
 
       <section className="st-section">
+        <CobWeb corner="tl" src="w02" opacity={0.28} />
         <div className="wrap">
           <div className="st-head">
             <h2>Sobre o jogo</h2>
@@ -100,16 +114,16 @@ function Body() {
 
       <section className="st-section st-guilty__archive">
         <LanguageProvider>
-          <AudioManager>
           <div className="container">
             <ProjectGallery />
             <DirectorVideo />
           </div>
-          </AudioManager>
         </LanguageProvider>
       </section>
 
       <footer className="st-dist__foot">
+        <CobWeb corner="br" src="w111" opacity={0.3} />
+        <Crack side="l" top="42%" />
         <div className="wrap">
           <p className="mono" style={{ marginBottom: 20 }}>
             Jogo atual
@@ -157,6 +171,7 @@ export default function GuiltyPage() {
         </a>
         <SmoothScroll />
         <GameNav />
+        <FxLayer />
         <Body />
         <CustomCursor />
       </div>

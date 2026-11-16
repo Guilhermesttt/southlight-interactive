@@ -73,7 +73,7 @@ export default function Header() {
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 26, width: "auto" }} />
+            <img src="/assets/brand/distimia-logo.svg" alt="Distimia" width={1675} height={592} style={{ height: 26, width: "auto" }} />
           </a>
           <Link className="technical-label" href="/" aria-label="Voltar ao estúdio SouthLight" data-cursor="STUDIO" onClick={(e) => { e.preventDefault(); go("/"); }}>
             ←<span className="back-text"> SouthLight</span>

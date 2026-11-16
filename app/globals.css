@@ -2005,7 +2005,6 @@ canvas {
   aspect-ratio: 16 / 9;
   background: #000;
   border: 1px solid var(--graphite);
-  overflow: hidden;
 }
 
 .director__frame iframe {
@@ -2712,3 +2711,9 @@ canvas {
   }
 }
 
+
+.hero__mark-reveal {
+  position: relative;
+}
+@media (max-width: 760px) {
+  }

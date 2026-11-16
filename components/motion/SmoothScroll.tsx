@@ -23,12 +23,30 @@ export function scrollToSection(id: string) {
   // The site is a single page: never write section hashes into the URL.
 }
 
+let modalLocked = false;
+
 export function lockScroll(locked: boolean) {
+  modalLocked = locked;
   if (lenis) {
     if (locked) lenis.stop();
     else lenis.start();
   }
   document.documentElement.style.overflow = locked ? "hidden" : "";
+}
+
+const stopEvent = (e: Event) => e.preventDefault();
+
+/** Briefly freezes scrolling (screen glitch). Never un-freezes a modal's lock. */
+export function holdScroll(held: boolean) {
+  if (held) {
+    lenis?.stop();
+    window.addEventListener("wheel", stopEvent, { passive: false });
+    window.addEventListener("touchmove", stopEvent, { passive: false });
+  } else {
+    window.removeEventListener("wheel", stopEvent);
+    window.removeEventListener("touchmove", stopEvent);
+    if (!modalLocked) lenis?.start();
+  }
 }
 
 /**

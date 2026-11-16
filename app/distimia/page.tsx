@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import AudioManager from "@/components/audio/AudioManager";
 import { LanguageProvider } from "@/context/LanguageContext";
 import ContactSection from "@/components/contact/ContactSection";
 import Hero from "@/components/hero/Hero";
@@ -12,6 +11,7 @@ import PhilosophySection from "@/components/philosophy/PhilosophySection";
 import ProjectSection from "@/components/project/ProjectSection";
 import StudioSection from "@/components/studio/StudioSection";
 import Curtain from "@/components/studio-site/Curtain";
+import FxLayer from "@/components/fx/FxLayer";
 import AmbientGlitchEffect from "@/components/motion/AmbientGlitchEffect";
 
 import "../studio.css";
@@ -26,7 +26,6 @@ export default function DistimiaPage() {
   return (
     <Curtain arrival={false}>
     <LanguageProvider>
-      <AudioManager>
         <a className="skip-link" href="#studio">
           Skip to content
         </a>
@@ -43,8 +42,8 @@ export default function DistimiaPage() {
         <Footer />
         <CustomCursor />
         <AmbientGlitchEffect />
+        <FxLayer grain={false} uiSounds={false} />
         <div className="grain" aria-hidden="true" />
-      </AudioManager>
     </LanguageProvider>
     </Curtain>
   );

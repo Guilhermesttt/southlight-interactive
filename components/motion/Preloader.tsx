@@ -7,6 +7,7 @@ import { ambientVideos, siteConfig } from "@/lib/site-config";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
 import { useAudio } from "@/components/audio/AudioManager";
 import { useLanguage } from "@/context/LanguageContext";
+import { onEntryReady } from "@/lib/entry";
 import { lockScroll } from "./SmoothScroll";
 import AmbientVideo from "./AmbientVideo";
 import UnicornCanvas from "./UnicornCanvas";
@@ -16,7 +17,7 @@ const TASK_LABELS = ["Typography", "Assets", "Environment"];
 const MIN_VISIBLE_MS = 1800;
 /** Never hold visitors hostage to a slow network. */
 const MAX_WAIT_MS = 9000;
-type Phase = "loading" | "gate" | "exiting" | "gone";
+type Phase = "loading" | "exiting" | "gone";
 
 /** The home screen "adapts" from this glare, in coarse PS2-style steps. */
 const GLARE = "brightness(2.6) contrast(1.6) saturate(0.15)";
@@ -39,9 +40,8 @@ const LETTERBOX = "12.5vh";
  */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
-  const enterRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");
-  const { enable, loaderTape, play } = useAudio();
+  const { enabled, loaderTape, play } = useAudio();
   const { t } = useLanguage();
   const count = useSyncExternalStore(subscribeTasks, completedCount, () => 0);
   const total = LOAD_TASKS.length;
@@ -215,15 +215,25 @@ export default function Preloader() {
     [loaderTape, play],
   );
 
-  // When loading is done, open the sound gate.
+  // When loading is done, wait for the company intro, then open the door.
+  // The sound choice was already made there.
+  const enabledRef = useRef(enabled);
+  useEffect(() => {
+    enabledRef.current = enabled;
+  }, [enabled]);
+
   useEffect(() => {
     if (phase !== "loading") return;
     const started = performance.now();
     let settled = false;
+    let off = () => {};
     const ready = () => {
       if (settled) return;
       settled = true;
-      setPhase("gate");
+      off = onEntryReady(() => {
+        setPhase("exiting");
+        exit(enabledRef.current);
+      });
     };
     const check = () => {
       if (completedCount() < total) return;
@@ -234,25 +244,10 @@ export default function Preloader() {
     const failsafe = window.setTimeout(ready, MAX_WAIT_MS);
     return () => {
       unsub();
+      off();
       window.clearTimeout(failsafe);
     };
-  }, [phase, total]);
-
-  useEffect(() => {
-    if (phase === "gate") enterRef.current?.focus();
-  }, [phase]);
-
-  const enterWithSound = async () => {
-    setPhase("exiting");
-    // The engine only exists after enable(); the transition's cues follow it.
-    await enable();
-    exit(true);
-  };
-
-  const enterSilent = () => {
-    setPhase("exiting");
-    exit(false);
-  };
+  }, [phase, total, exit]);
 
   if (phase === "gone") return null;
 
@@ -260,7 +255,7 @@ export default function Preloader() {
     <div
       ref={root}
       className="preloader"
-      role={phase === "gate" ? "dialog" : "status"}
+      role="status"
       aria-live="polite"
       aria-label="Loading SouthLight Interactive"
       data-phase={phase}
@@ -293,29 +288,9 @@ export default function Preloader() {
       <div className="preloader__ui container">
         <div className="preloader__brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/brand/distimia-logo.png" alt="Distimia" width={974} height={350} style={{ height: 44, width: "auto" }} />
+          <img src="/assets/brand/distimia-logo.svg" alt="Distimia" width={1675} height={592} style={{ height: 44, width: "auto" }} />
           <p className="technical-label technical-label--bright">Distimia · SouthLight Interactive</p>
         </div>
-
-        {phase === "gate" && (
-          <div className="preloader__gate">
-            <p className="technical-label">{t.preloader.soundWarning}</p>
-            <div className="preloader__gate-actions">
-              <button ref={enterRef} type="button" className="btn btn--solid" onClick={enterWithSound}>
-                <span className="btn__indicator" aria-hidden="true" />
-                <span>{t.preloader.enterWithSound}</span>
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={enterSilent}
-              >
-                <span className="btn__indicator" aria-hidden="true" />
-                <span>{t.preloader.enterSilent}</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         <div className="preloader__status">
           <p className="technical-label technical-label--bright">

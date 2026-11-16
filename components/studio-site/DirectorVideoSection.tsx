@@ -1,5 +1,7 @@
 "use client";
 
+import Taped from "@/components/fx/Tape";
+
 import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { directorVideo } from "@/lib/devlog";
@@ -57,6 +59,12 @@ export default function DirectorVideoSection() {
         </p>
       </div>
 
+      <Taped
+        tapes={[
+          { at: "top", x: 14, src: "t19", tilt: -6, size: 150 },
+          { at: "top", x: 86, src: "t05", tilt: 7, size: 150 },
+        ]}
+      >
       <div className="st-video__frame" data-cursor={playing ? undefined : "Assistir"}>
         {playing ? (
           <iframe
@@ -88,6 +96,7 @@ export default function DirectorVideoSection() {
           </button>
         )}
       </div>
+      </Taped>
     </section>
   );
 }

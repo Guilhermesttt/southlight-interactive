@@ -112,3 +112,8 @@ export function useAudio() {
   if (!ctx) throw new Error("useAudio must be used inside <AudioManager>");
   return ctx;
 }
+
+/** Like useAudio, but returns null outside an <AudioManager> instead of throwing. */
+export function useAudioOptional() {
+  return useContext(Ctx);
+}

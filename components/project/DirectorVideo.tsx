@@ -1,5 +1,6 @@
 "use client";
 
+import Taped from "@/components/fx/Tape";
 import { useState } from "react";
 import { directorVideo } from "@/lib/devlog";
 import { useAudio } from "@/components/audio/AudioManager";
@@ -44,6 +45,12 @@ export default function DirectorVideo() {
         </a>
       </div>
 
+      <Taped
+        tapes={[
+          { at: "top", x: 16, src: "t19", tilt: -6, size: 130 },
+          { at: "top", x: 84, src: "t05", tilt: 7, size: 130 },
+        ]}
+      >
       <div className="director__frame" data-reveal="image">
         {playing ? (
           <>
@@ -88,6 +95,7 @@ export default function DirectorVideo() {
           </button>
         )}
       </div>
+      </Taped>
     </div>
   );
 }

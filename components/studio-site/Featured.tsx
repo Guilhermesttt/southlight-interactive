@@ -1,5 +1,7 @@
 "use client";
 
+import GlitchLogo from "@/components/brand/GlitchLogo";
+import Crack from "@/components/fx/Crack";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/animations/gsap-config";
 import { distimia } from "@/lib/studio-content";
@@ -55,18 +57,14 @@ export default function Featured() {
         preload="none"
         aria-hidden="true"
       />
+      <Crack side="r" top="46%" opacity={0.3} />
       <div className="wrap st-featured__inner">
         <span className="mono">
           <i className="st-dot" data-live="true" /> Jogo atual · {distimia.status}
         </span>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="st-featured__logo"
-          src="/assets/brand/distimia-logo.png"
-          alt={distimia.title}
-          width={974}
-          height={350}
-        />
+        <div className="st-featured__logo">
+          <GlitchLogo alt={distimia.title} />
+        </div>
         <div className="st-featured__rest" style={{ display: "grid", justifyItems: "center", gap: 28 }}>
         <p className="st-featured__tag">{distimia.tagline}</p>
         <Magnetic>

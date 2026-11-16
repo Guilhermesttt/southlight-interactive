@@ -1,5 +1,6 @@
 "use client";
 
+import CobWeb from "@/components/fx/CobWeb";
 import { useState } from "react";
 import { animated, useSpring } from "@react-spring/web";
 import { team } from "@/lib/studio-content";
@@ -53,6 +54,7 @@ export default function Team() {
 
   return (
     <section id="equipe" className="st-section" tabIndex={-1}>
+      <CobWeb corner="bl" src="w110" opacity={0.3} />
       <div className="wrap">
         <div className="st-head">
           <h2>Equipe</h2>

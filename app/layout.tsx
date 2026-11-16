@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Instrument_Serif, Inter, Space_Grotesk } from "next/font/google";
+import AudioManager from "@/components/audio/AudioManager";
+import Intro from "@/components/fx/Intro";
+import ScreenGlitch from "@/components/fx/ScreenGlitch";
 import "./globals.css";
+import "./fx.css";
 
 const space = Space_Grotesk({
   variable: "--font-space",
@@ -49,7 +53,7 @@ export const viewport: Viewport = {
 
 // Runs before paint: flags JS + motion so intro elements start hidden
 // instead of flashing visible and then jumping into their animation.
-const motionFlag = `(function(){var d=document.documentElement;d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})();`;
+const motionFlag = `(function(){var d=document.documentElement;d.classList.add('js');d.classList.add('sl-pending');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -61,10 +65,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
         <noscript>
-          <style>{".preloader{display:none!important}"}</style>
+          <style>{".preloader,.sl-intro{display:none!important}"}</style>
         </noscript>
       </head>
-      <body>{children}</body>
+      <body>
+        <AudioManager>
+          {children}
+          <ScreenGlitch />
+          <Intro />
+        </AudioManager>
+      </body>
     </html>
   );
 }

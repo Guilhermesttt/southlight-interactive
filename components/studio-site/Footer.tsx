@@ -1,5 +1,7 @@
 "use client";
 
+import CobWeb from "@/components/fx/CobWeb";
+import Crack from "@/components/fx/Crack";
 import { games, navLinks, studio } from "@/lib/studio-content";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
 import { useCurtain } from "./Curtain";
@@ -9,6 +11,8 @@ export default function Footer() {
 
   return (
     <footer className="st-footer" id="contato" tabIndex={-1}>
+      <CobWeb corner="tr" src="w113" opacity={0.3} width="min(44vw, 560px)" />
+      <Crack side="l" top="64%" />
       <div className="wrap">
         <p className="mono" style={{ marginBottom: 24 }}>
           Jogo atual
